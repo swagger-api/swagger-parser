@@ -1,0 +1,7 @@
+components:
+  parameters:
+    Limit:
+      $ref: 'shared.yaml#/components/parameters/Limit'
+  responses:
+    NotFound:
+      $ref: 'shared.yaml#/components/responses/NotFound'

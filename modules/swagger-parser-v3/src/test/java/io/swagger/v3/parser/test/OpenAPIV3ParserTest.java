@@ -489,6 +489,20 @@ public class OpenAPIV3ParserTest {
     }
 
     @Test
+    public void testExternalResponseAndParameterRefsThroughFileInSameDirectory() {
+        ParseOptions options = new ParseOptions();
+        options.setResolve(true);
+        SwaggerParseResult result = new OpenAPIV3Parser().readLocation("src/test/resources/nested-external-response-parameter-refs/openapi.yaml", null, options);
+
+        assertEquals(result.getMessages(), Collections.emptyList());
+        OpenAPI openAPI = result.getOpenAPI();
+        Operation get = openAPI.getPaths().get("/widgets").getGet();
+        assertEquals(get.getParameters().get(0).getName(), "limit");
+        assertEquals(get.getResponses().get("404").get$ref(), "#/components/responses/NotFound");
+        assertEquals(openAPI.getComponents().getResponses().get("NotFound").getDescription(), "Not found");
+    }
+
+    @Test
     public void testIssue1644_NullValue() {
         ParseOptions options = new ParseOptions();
         String issue1644 = "openapi: 3.0.0\n" +
