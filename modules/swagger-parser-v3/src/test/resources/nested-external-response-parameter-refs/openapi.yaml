@@ -1,0 +1,7 @@
+openapi: 3.0.4
+info:
+  title: Response and parameter refs through files in the same directory
+  version: 1.0.0
+paths:
+  /widgets:
+    $ref: 'widgets.yaml#/paths/~1widgets'

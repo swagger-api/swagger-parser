@@ -430,7 +430,7 @@ public final class ExternalRefProcessor {
                 if (isAnExternalRefFormat(format)) {
                     String fullRef = response.get$ref();
                     if (!format.equals(RefFormat.URL)) {
-                        String parent = file.substring(0, file.lastIndexOf('/'));
+                        String parent = (file.contains("/")) ? file.substring(0, file.lastIndexOf('/')) : "";
                         if (!parent.isEmpty()) {
                             if (fullRef.contains("#/")) {
                                 String[] parts = fullRef.split("#/");
@@ -751,7 +751,7 @@ public final class ExternalRefProcessor {
                 if (isAnExternalRefFormat(format)) {
                     String fullRef = parameter.get$ref();
                     if (!format.equals(RefFormat.URL)) {
-                        String parent = file.substring(0, file.lastIndexOf('/'));
+                        String parent = (file.contains("/")) ? file.substring(0, file.lastIndexOf('/')) : "";
                         if (!parent.isEmpty()) {
                             if (fullRef.contains("#/")) {
                                 String[] parts = fullRef.split("#/");

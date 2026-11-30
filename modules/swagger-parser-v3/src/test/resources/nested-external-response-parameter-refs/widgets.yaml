@@ -1,0 +1,17 @@
+paths:
+  /widgets:
+    get:
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: The widgets
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  parameters:
+    Limit:
+      $ref: 'relay.yaml#/components/parameters/Limit'
+  responses:
+    NotFound:
+      $ref: 'relay.yaml#/components/responses/NotFound'
