@@ -43,8 +43,8 @@
             <version>${commons-io-version}</version>
         </dependency>
         <dependency>
-            <groupId>org.yaml</groupId>
-            <artifactId>snakeyaml</artifactId>
+            <groupId>org.snakeyaml</groupId>
+            <artifactId>snakeyaml-engine</artifactId>
         </dependency>
         <!-- no longer transitive via swagger-core 3.x -->
         <dependency>

@@ -15,6 +15,7 @@ import io.swagger.v3.parser.reference.DereferencersFactory;
 import io.swagger.v3.parser.reference.OpenAPIDereferencer;
 import io.swagger.v3.parser.util.ClasspathHelper;
 import io.swagger.v3.parser.util.DeserializationUtils;
+import io.swagger.v3.parser.util.YamlParseException;
 import io.swagger.v3.parser.util.InlineModelResolver;
 import io.swagger.v3.parser.util.OpenAPIDeserializer;
 import io.swagger.v3.parser.util.RemoteUrl;
@@ -41,16 +42,11 @@ public class OpenAPIV3Parser implements SwaggerParserExtension {
 
     public static final String DISABLE_OAS31_RESOLVE = "disableOas31Resolve";
     private static final Logger LOGGER = LoggerFactory.getLogger(OpenAPIV3Parser.class);
-    private static ObjectMapper JSON_MAPPER, YAML_MAPPER;
+    private static final ObjectMapper JSON_MAPPER = ObjectMapperFactory.createJson();
     /**
      * Encoding of the resource content with OpenAPI spec to parse.
      */
     private static String encoding = StandardCharsets.UTF_8.displayName();
-
-    static {
-        JSON_MAPPER = ObjectMapperFactory.createJson();
-        YAML_MAPPER = ObjectMapperFactory.createYaml();
-    }
 
     /**
      * Locates extensions on the current thread class loader and then, if it differs from this class classloader (as in
@@ -160,17 +156,16 @@ public class OpenAPIV3Parser implements SwaggerParserExtension {
         }
 
         try {
-            final ObjectMapper mapper = getRightMapper(swaggerAsString);
             JsonNode rootNode;
             final SwaggerParseResult deserializationUtilsResult = new SwaggerParseResult();
-            if (options != null && options.isLegacyYamlDeserialization()) {
-                rootNode = mapper.readTree(swaggerAsString);
-            } else {
-                try {
-                    rootNode = DeserializationUtils.deserializeIntoTree(swaggerAsString, location, options, deserializationUtilsResult);
-                } catch (Exception e) {
-                    rootNode = mapper.readTree(swaggerAsString);
-                }
+            try {
+                rootNode = DeserializationUtils.deserializeIntoTree(swaggerAsString, location, options, deserializationUtilsResult);
+            } catch (YamlParseException e) {
+                // YAML has one reader; there is no other reader to fall back to
+                throw e;
+            } catch (Exception e) {
+                // JSON: read again to report the Jackson error (for example a duplicate key) with its original message
+                rootNode = JSON_MAPPER.readTree(swaggerAsString);
             }
 
             SwaggerParseResult result;
@@ -279,13 +274,6 @@ public class OpenAPIV3Parser implements SwaggerParserExtension {
 
     private <T> List<T> emptyListIfNull(List<T> list) {
         return Objects.isNull(list) ? new ArrayList<>() : list;
-    }
-
-    private ObjectMapper getRightMapper(String data) {
-        if (data.trim().startsWith("{")) {
-            return JSON_MAPPER;
-        }
-        return YAML_MAPPER;
     }
 
     private String readContentFromLocation(String location, List<AuthorizationValue> auth) {

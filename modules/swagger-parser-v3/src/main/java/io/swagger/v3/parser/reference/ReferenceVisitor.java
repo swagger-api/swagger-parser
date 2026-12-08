@@ -3,7 +3,6 @@ package io.swagger.v3.parser.reference;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import io.swagger.v3.core.util.Json31;
-import io.swagger.v3.core.util.Yaml31;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.examples.Example;
 import io.swagger.v3.oas.models.headers.Header;
@@ -14,16 +13,12 @@ import io.swagger.v3.oas.models.parameters.RequestBody;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.parser.core.models.AuthorizationValue;
+import io.swagger.v3.parser.core.models.SwaggerParseResult;
 import io.swagger.v3.parser.urlresolver.PermittedUrlsChecker;
 import io.swagger.v3.parser.util.DeserializationUtils;
 import io.swagger.v3.parser.util.RemoteUrl;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.LoggerFactory;
-import org.yaml.snakeyaml.DumperOptions;
-import org.yaml.snakeyaml.LoaderOptions;
-import org.yaml.snakeyaml.Yaml;
-import org.yaml.snakeyaml.constructor.SafeConstructor;
-import org.yaml.snakeyaml.representer.Representer;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -42,7 +37,6 @@ public class ReferenceVisitor extends AbstractVisitor {
     protected Reference reference;
     protected DereferencerContext context;
     private PermittedUrlsChecker permittedUrlsChecker;
-    private final LoaderOptions loaderOptions;
 
 
     public ReferenceVisitor(
@@ -55,8 +49,6 @@ public class ReferenceVisitor extends AbstractVisitor {
         this.visited = visited;
         this.visitedMap = visitedMap;
         this.context = null;
-        this.loaderOptions = DeserializationUtils.buildLoaderOptions();
-
     }
 
     public ReferenceVisitor(
@@ -72,7 +64,6 @@ public class ReferenceVisitor extends AbstractVisitor {
         this.context = context;
         this.permittedUrlsChecker = new PermittedUrlsChecker(context.getParseOptions().getRemoteRefAllowList(),
                 context.getParseOptions().getRemoteRefBlockList());
-        this.loaderOptions = DeserializationUtils.buildLoaderOptions();
     }
 
     public String toBaseURI(String uri) throws Exception{
@@ -316,20 +307,8 @@ public class ReferenceVisitor extends AbstractVisitor {
         if (isJson) {
             return Json31.mapper().readTree(content);
         }
-        Yaml yaml = getYaml();
-
-        Object yamlObject = yaml.load(content);
-        return Yaml31.mapper().valueToTree(yamlObject);
-    }
-
-    private Yaml getYaml() {
-        String yamlCodePoints = System.getProperty("maxYamlCodePoints");
-        if (yamlCodePoints != null && !yamlCodePoints.isEmpty() && StringUtils.isNumeric(yamlCodePoints)) {
-            LoaderOptions opts = new LoaderOptions();
-            opts.setCodePointLimit(Integer.parseInt(yamlCodePoints));
-            return new Yaml(new SafeConstructor(opts), new Representer(new DumperOptions()), new DumperOptions(), opts);
-        }
-        return new Yaml(new SafeConstructor(new LoaderOptions()));
+        SwaggerParseResult messages = context != null ? context.getSwaggerParseResult() : null;
+        return DeserializationUtils.readYamlTree(content, context != null ? context.getParseOptions() : null, messages);
     }
 
     public JsonNode parse(String absoluteUri, List<AuthorizationValue> auths) throws Exception {

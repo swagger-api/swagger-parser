@@ -1,0 +1,17 @@
+type: object
+x-colors: &colors
+  - red
+  - green
+x-base: &base
+  type: string
+  maxLength: 10
+properties:
+  color:
+    type: string
+    enum: *colors
+  answer:
+    type: string
+    enum: [yes, no, on, off]
+  name:
+    <<: *base
+    maxLength: 20

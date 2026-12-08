@@ -69,7 +69,7 @@ you get from Swagger Core (`Json.mapper()`, `Yaml.mapper()`).
    | `node.fields()` | `node.properties()` |
    | `mapper.copy()` | `mapper.rebuild()...build()` |
    | `mapper.writer(prettyPrinter)` | `mapper.writer().with(prettyPrinter)` |
-   | `DeserializationUtils.setYaml30Mapper(YAMLFactory)` and `setYaml31Mapper(YAMLFactory)` | Same methods. They now take the Jackson 3 `tools.jackson.dataformat.yaml.YAMLFactory`. |
+   | `DeserializationUtils.setYaml30Mapper(YAMLFactory)` and `setYaml31Mapper(YAMLFactory)` | Deprecated, with no effect on parsing. See [YAML is read as YAML 1.2](#yaml-is-read-as-yaml-12). |
 
    `JacksonException` is unchecked. A `throws JsonProcessingException` or `throws IOException` clause for mapper calls is not needed any more.
    A `catch (IOException e)` block around mapper calls does not compile if nothing else in the block throws `IOException`.
@@ -82,15 +82,60 @@ you get from Swagger Core (`Json.mapper()`, `Yaml.mapper()`).
 **Impact:** Low
 
 Jackson 3 limits the nesting depth of a JSON document to 500. Jackson 2 allowed 1000. A deeper document is rejected.
+The same limit applies to YAML documents, with the same message. The limit comes from
+`StreamReadConstraints.defaults()`. The `maxYamlDepth` option (2000) still applies, but the lower limit is reached first.
+
+### YAML is read as YAML 1.2
+
+**Impact:** Medium
+
+Swagger Parser 2.x read YAML with SnakeYAML (YAML 1.1). When SnakeYAML failed (for example on a duplicate key, a custom tag
+or a limit), the parser read the document again with Jackson. Jackson did not expand aliases and did not apply `<<` merge
+keys, so the same document could give a different result depending on the path that read it.
+
+Swagger Parser 3.0 has one YAML reader: [snakeyaml-engine](https://bitbucket.org/snakeyaml/snakeyaml-engine), the engine of
+Jackson 3 YAML, with the YAML 1.2 Core schema. Every path that reads YAML uses it: the root document, external references
+(OpenAPI 3.0 and 3.1) and `DeserializationUtils`. There is no fallback reader. `org.yaml:snakeyaml` is not a dependency
+of `swagger-parser-v3` any more.
+
+These plain (unquoted) values are read differently:
+
+| YAML | 2.x (YAML 1.1) | 3.0 (YAML 1.2) |
+|---|---|---|
+| `yes`, `no`, `on`, `off` (any case), `y`, `n` | `true` / `false` | the string |
+| `012` | `10` (octal) | `12` |
+| `0o12` | the string | `10` (octal) |
+| `1_000` | `1000` | the string |
+| `1:30` | `90` (base 60) | the string |
+| `y:`, `on:`, `yes:` as a key | the key `"true"` (or a duplicate key error) | the key as written |
+| `010:`, `1.10:` as a key | the key `"8"`, `"1.1"` | the key as written |
+
+These are not changed: `true`/`false` (also `True`, `FALSE`), `null`/`~`/empty, hexadecimal `0x1F`, floats, `.inf`/`.nan`, dates and timestamps (they stay strings), aliases (expanded).
+
+**Migration:** quote a value that must keep its 1.1 meaning, or write the 1.2 form. For example, write `required: true` instead of `required: yes`, and `0o12` instead of `012` for an octal number.
+
+### YAML API changes
+
+**Impact:** Low
+
+| 2.x | 3.0 |
+|---|---|
+| `DeserializationUtils.buildLoaderOptions()` (SnakeYAML `LoaderOptions`) | Removed. Use `DeserializationUtils.buildLoadSettings()` (snakeyaml-engine `LoadSettings`). |
+| `DeserializationUtils.buildSnakeYaml(BaseConstructor)` | Removed. Use `DeserializationUtils.readYamlTree(String)`. |
+| `DeserializationUtils.CustomResolver` | Removed. YAML 1.2 does not resolve timestamps. |
+| `ParseOptions.setLegacyYamlDeserialization(boolean)` | Deprecated, no effect. |
+| `DeserializationUtils.setYaml30Mapper(YAMLFactory)`, `setYaml31Mapper(YAMLFactory)` and the getters | Deprecated, no effect on parsing. Set the limits with `DeserializationUtils.getOptions()`. |
+| `DeserializationUtils.Options.setYamlCycleCheck(boolean)` | Deprecated, no effect. A document with a cycle is always rejected. |
+| YAML errors from `DeserializationUtils.readYamlTree` | `io.swagger.v3.parser.util.YamlParseException` |
+
+The limits in `DeserializationUtils.getOptions()` and their system properties (`maxYamlCodePoints`, `maxYamlDepth`, `maxYamlReferences`, `maxYamlAliasesForCollections`, `validateYamlInput`) work as before. They now apply to OpenAPI 3.1 external references too. Before, those used the `maxYamlCodePoints` system property only.
 
 ### Dependencies that are no longer transitive
 
 **Impact:** Medium
 
-Swagger Core 3.0 does not bring these libraries any more. `swagger-parser-v3` now declares
-`commons-lang3` and `slf4j-api` itself. If your code uses `commons-lang3` or the classic `org.yaml:snakeyaml`
-and it did not declare them, add them to your build. Jackson 3 YAML uses `snakeyaml-engine`.
-See the Swagger Core guide.
+Swagger Core 3.0 does not bring these libraries anymore. `swagger-parser-v3` now declares `commons-lang3` and `slf4j-api` itself. If your code uses `commons-lang3` or the classic `org.yaml:snakeyaml` and it did not declare them, add them to your build. `swagger-parser-v3` reads YAML with `org.snakeyaml:snakeyaml-engine`.
+`org.yaml:snakeyaml` still comes with `swagger-parser-v2-converter` (and `swagger-parser`), because the OpenAPI 2.0 library it uses (`io.swagger:swagger-parser` 1.x) needs it. See the Swagger Core guide.
 
 ### JMockit is removed from the build
 
@@ -104,7 +149,13 @@ The tests use Mockito 5. Projects that copy the test setup of this project must 
 
 Swagger Parser keeps the Jackson 2 text for a duplicate key in JSON: ``Duplicate field 'x' in `location` ``.
 Jackson 3 reports `Duplicate Object property "x"`, and the parser changes it back to the old text.
-The message for a duplicate key in YAML is not changed.
+The message for a duplicate key in YAML is not changed: `Duplicate field x`. The last value is used.
+
+### YAML problems and messages
+
+The YAML reader reports these problems as messages and goes on: a duplicate key, an unsupported tag (for example `!custom`; the tag is ignored and the value is read as plain data), and more than one document in the stream (only the first is read). In 2.x these problems sent the document to the fallback reader.
+
+Invalid YAML, a cycle and a document over a limit stop the parse with one error message. The message text comes from snakeyaml-engine.
 
 ### Text of non-string values
 

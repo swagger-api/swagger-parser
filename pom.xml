@@ -321,6 +321,16 @@
                 <artifactId>swagger-models</artifactId>
                 <version>${swagger-core-version}</version>
             </dependency>
+            <!-- The parser reads YAML only with snakeyaml-engine (YAML 1.2). Keep the version in line with the one
+                 jackson-dataformat-yaml (${jackson3-bom-version}) depends on. -->
+            <dependency>
+                <groupId>org.snakeyaml</groupId>
+                <artifactId>snakeyaml-engine</artifactId>
+                <version>${snakeyaml-engine-version}</version>
+            </dependency>
+            <!-- Classic SnakeYAML (YAML 1.1) is not used by the parser. It is managed only because the OpenAPI 2.0
+                 path of swagger-parser-v2-converter (io.swagger:swagger-parser 1.x, swagger-core 1.6, Jackson 2)
+                 brings it transitively. -->
             <dependency>
                 <groupId>org.yaml</groupId>
                 <artifactId>snakeyaml</artifactId>
@@ -369,6 +379,7 @@
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
         <snakeyaml-version>2.6</snakeyaml-version>
+        <snakeyaml-engine-version>3.0.1</snakeyaml-engine-version>
         <swagger-parser-v2-version>1.0.76</swagger-parser-v2-version>
         <commons-io-version>2.22.0</commons-io-version>
         <slf4j-version>2.0.18</slf4j-version>

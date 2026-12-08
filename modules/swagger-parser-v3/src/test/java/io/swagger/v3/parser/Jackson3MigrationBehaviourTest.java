@@ -6,7 +6,6 @@ import io.swagger.v3.parser.core.models.ParseOptions;
 import io.swagger.v3.parser.core.models.SwaggerParseResult;
 import org.testng.annotations.Test;
 import tools.jackson.core.exc.StreamReadException;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigInteger;
@@ -279,27 +278,5 @@ public class Jackson3MigrationBehaviourTest {
         assertTrue(json.getMessages().stream().anyMatch(m -> m.contains("Duplicate field 'paths'")), String.valueOf(json.getMessages()));
         SwaggerParseResult yaml = new OpenAPIV3Parser().readContents(HEAD + "paths: {}\npaths: {}\n", null, options);
         assertTrue(yaml.getMessages().stream().anyMatch(m -> m.contains("Duplicate field")), String.valueOf(yaml.getMessages()));
-    }
-
-    enum Color {
-        RED;
-
-        @Override
-        public String toString() {
-            return "red-text";
-        }
-    }
-
-    @Test
-    public void yamlFallbackMapperKeepsHeadSettings() throws Exception {
-        // JSON_MAPPER_FOR_YAML had these settings at HEAD: enums via toString, BigDecimal as plain text, dates as text.
-        java.lang.reflect.Field f = io.swagger.v3.parser.util.DeserializationUtils.class.getDeclaredField("JSON_MAPPER_FOR_YAML");
-        f.setAccessible(true);
-        ObjectMapper mapper = (ObjectMapper) f.get(null);
-        String json = mapper.writeValueAsString(Map.of("e", Color.RED, "n", new java.math.BigDecimal("1E+3")));
-        JsonNode tree = mapper.readTree(json);
-        assertEquals(tree.get("e").stringValue(null), "red-text");
-        assertTrue(json.contains("\"n\":1000"), json);
-        assertTrue(mapper.writeValueAsString(java.time.LocalDate.of(2020, 1, 2)).contains("2020-01-02"));
     }
 }
