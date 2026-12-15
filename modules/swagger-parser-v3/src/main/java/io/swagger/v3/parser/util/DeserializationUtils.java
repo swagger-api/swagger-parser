@@ -247,15 +247,15 @@ public class DeserializationUtils {
 
         try {
             ObjectMapper mapper = openapi31 ? Json31.mapper() : Json.mapper();
-            if (contents instanceof String) {
-                String text = (String) contents;
-                if (isJson(text)) {
-                    result = mapper.readValue(text, expectedType);
-                } else {
-                    result = mapper.convertValue(readYamlTree(text), expectedType);
-                }
+            if (contents instanceof String json && isJson(json)) {
+                result = mapper.readValue(json, expectedType);
             } else {
-                result = mapper.convertValue(contents, expectedType);
+                Object value = contents instanceof String yaml ? readYamlTree(yaml) : contents;
+                if (value instanceof JsonNode node && node.isMissingNode()) {
+                    // an empty or comment-only document: fail as 2.x did, instead of returning null
+                    throw new IllegalArgumentException("No content to map due to end-of-input");
+                }
+                result = mapper.convertValue(value, expectedType);
             }
         } catch (Exception e) {
             throw new RuntimeException("An exception was thrown while trying to deserialize the contents of " + fileOrHost + " into type " + expectedType, e);

@@ -6,6 +6,8 @@ import io.swagger.v3.parser.core.models.ParseOptions;
 import io.swagger.v3.parser.core.models.SwaggerParseResult;
 import org.testng.annotations.Test;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
@@ -176,6 +178,31 @@ public class MigrationUserImpactTest {
             assertEquals(t.getExample(), v[1], v[0]);
             assertNull(t.getMaximum(), v[0]);
             assertTrue(r.getMessages().isEmpty(), v[0] + ": " + r.getMessages());
+        }
+    }
+
+    // ---- an empty external $ref file is reported, as in 2.x ----
+
+    @Test
+    public void emptyExternalRefFileIsReportedAndTheRefIsKept() throws Exception {
+        Path dir = Files.createTempDirectory("empty-ref");
+        try {
+            Files.writeString(dir.resolve("main.yaml"), HEAD + "paths: {}\ncomponents:\n  schemas:\n    A:\n      $ref: './empty.yaml'\n");
+            for (String empty : new String[]{"", "# only a comment\n", "\n   \n"}) {
+                Files.writeString(dir.resolve("empty.yaml"), empty);
+                ParseOptions options = new ParseOptions();
+                options.setResolve(true);
+                SwaggerParseResult r = new OpenAPIV3Parser().readLocation(dir.resolve("main.yaml").toString(), null, options);
+                assertEquals(r.getOpenAPI().getComponents().getSchemas().get("A").get$ref(), "./empty.yaml", "[" + empty + "]");
+                assertTrue(r.getMessages().stream().anyMatch(m -> m.startsWith(
+                        "An exception was thrown while trying to deserialize the contents of ./empty.yaml")),
+                        "[" + empty + "]: " + r.getMessages());
+            }
+        } finally {
+            for (String f : new String[]{"main.yaml", "empty.yaml"}) {
+                Files.deleteIfExists(dir.resolve(f));
+            }
+            Files.delete(dir);
         }
     }
 }
