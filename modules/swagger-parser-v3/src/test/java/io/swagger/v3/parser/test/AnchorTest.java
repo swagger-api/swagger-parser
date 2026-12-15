@@ -6,7 +6,6 @@ import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.parser.OpenAPIV3Parser;
 import io.swagger.v3.parser.core.models.ParseOptions;
 import io.swagger.v3.parser.core.models.SwaggerParseResult;
-import io.swagger.v3.parser.util.DeserializationUtils;
 import org.testng.annotations.Test;
 
 import java.util.Arrays;
@@ -81,7 +80,6 @@ public class AnchorTest {
     @Test
     public void testIssue998() throws Exception{
 
-        //DeserializationUtils.getOptions().setMaxYamlDepth(5000);
         SwaggerParseResult result = new OpenAPIV3Parser().readLocation("./issue_998.yaml",null,null);
         assertNull(result.getOpenAPI());
 
@@ -89,7 +87,6 @@ public class AnchorTest {
 
     @Test
     public void testIssue998Billion() throws Exception{
-        DeserializationUtils.getOptions().setMaxYamlReferences(100000L);
         String yaml = "a: &a [\"lol\",\"lol\",\"lol\",\"lol\",\"lol\",\"lol\",\"lol\",\"lol\",\"lol\"]\n" +
                 "b: &b [*a,*a,*a,*a,*a,*a,*a,*a,*a]\n" +
                 "c: &c [*b,*b,*b,*b,*b,*b,*b,*b,*b]\n" +
@@ -117,7 +114,6 @@ public class AnchorTest {
         assertEquals(Json.pretty(result), "null");
         result = new OpenAPIV3Parser().readContents(yaml2,null,null).getOpenAPI();
         assertEquals(Json.pretty(result), "null");
-        DeserializationUtils.getOptions().setMaxYamlReferences(10000000L);
 
     }
 
@@ -131,14 +127,6 @@ public class AnchorTest {
         assertNotNull(result.getOpenAPI().getComponents().getSchemas().get("c1"));
         assertEquals(((Schema)result.getOpenAPI().getComponents().getSchemas().get("c1").getProperties().get("a")).getEnum().get(0), "AA1");
 
-
-        DeserializationUtils.getOptions().setMaxYamlAliasesForCollections(50);
-        DeserializationUtils.getOptions().setYamlAllowRecursiveKeys(false);
-
-        result = new OpenAPIV3Parser().readLocation("billion_laughs_snake_yaml.yaml",null,opts);
-
-        DeserializationUtils.getOptions().setMaxYamlAliasesForCollections(Integer.MAX_VALUE);
-        DeserializationUtils.getOptions().setYamlAllowRecursiveKeys(true);
 
     }
 }

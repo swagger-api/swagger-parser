@@ -69,7 +69,7 @@ you get from Swagger Core (`Json.mapper()`, `Yaml.mapper()`).
    | `node.fields()` | `node.properties()` |
    | `mapper.copy()` | `mapper.rebuild()...build()` |
    | `mapper.writer(prettyPrinter)` | `mapper.writer().with(prettyPrinter)` |
-   | `DeserializationUtils.setYaml30Mapper(YAMLFactory)` and `setYaml31Mapper(YAMLFactory)` | Deprecated, with no effect on parsing. See [YAML is read as YAML 1.2](#yaml-is-read-as-yaml-12). |
+   | `DeserializationUtils.setYaml30Mapper(YAMLFactory)` and `setYaml31Mapper(YAMLFactory)` | Removed. See [YAML API changes](#yaml-api-changes). |
 
    `JacksonException` is unchecked. A `throws JsonProcessingException` or `throws IOException` clause for mapper calls is not needed any more.
    A `catch (IOException e)` block around mapper calls does not compile if nothing else in the block throws `IOException`.
@@ -83,7 +83,7 @@ you get from Swagger Core (`Json.mapper()`, `Yaml.mapper()`).
 
 Jackson 3 limits the nesting depth of a JSON document to 500. Jackson 2 allowed 1000. A deeper document is rejected.
 The same limit applies to YAML documents, with the same message. The limit comes from
-`StreamReadConstraints.defaults()`. The `maxYamlDepth` option is deprecated and has no effect.
+`StreamReadConstraints.defaults()`. The `maxYamlDepth` option is removed.
 
 ### YAML is read as YAML 1.2
 
@@ -154,10 +154,11 @@ blocks; use `$ref` instead.
 | `DeserializationUtils.buildLoaderOptions()` (SnakeYAML `LoaderOptions`) | Removed. Use `DeserializationUtils.buildLoadSettings()` (snakeyaml-engine `LoadSettings`). |
 | `DeserializationUtils.buildSnakeYaml(BaseConstructor)` | Removed. Use `DeserializationUtils.readYamlTree(String)`. |
 | `DeserializationUtils.CustomResolver` | Removed. YAML 1.2 does not resolve timestamps. |
-| `ParseOptions.setLegacyYamlDeserialization(boolean)` | Deprecated, no effect. |
-| `DeserializationUtils.setYaml30Mapper(YAMLFactory)`, `setYaml31Mapper(YAMLFactory)` and the getters | Deprecated, no effect on parsing. Set the YAML size limit with `DeserializationUtils.getOptions()`. |
-| `DeserializationUtils.Options.setYamlCycleCheck(boolean)` | Deprecated, no effect. A document with a cycle is always rejected. |
-| `DeserializationUtils.Options` `maxYamlDepth`, `maxYamlReferences`, `maxYamlAliasesForCollections`, `validateYamlInput`, `yamlAllowRecursiveKeys` (and the system properties with these names) | Deprecated, no effect. Jackson sets these limits: the nesting depth (500, `StreamReadConstraints`) and 9999 replayed events for aliases. |
+| `ParseOptions.isLegacyYamlDeserialization()`, `setLegacyYamlDeserialization(boolean)` | Removed. YAML has one reader, so a document gives the same result on every path. |
+| `DeserializationUtils.setYaml30Mapper(YAMLFactory)`, `setYaml31Mapper(YAMLFactory)`, `getYaml30Mapper()`, `getYaml31Mapper()` | Removed. The parser does not use these mappers to read YAML. Remove the calls; set the YAML size limit with `DeserializationUtils.getOptions().setMaxYamlCodePoints(...)`. |
+| `DeserializationUtils.Options` getters and setters for `yamlCycleCheck` | Removed. A document with a cycle is always rejected. |
+| `DeserializationUtils.Options` getters and setters for `maxYamlDepth`, `maxYamlReferences`, `maxYamlAliasesForCollections`, `validateYamlInput`, `yamlAllowRecursiveKeys` | Removed. Jackson sets these limits: the nesting depth (500, `StreamReadConstraints`) and 9999 replayed events for aliases. |
+| System properties `maxYamlDepth`, `maxYamlReferences`, `maxYamlAliasesForCollections`, `validateYamlInput`, `yamlCycleCheck`, `yamlAllowRecursiveKeys` | Ignored, without a warning. Remove them from your JVM options. |
 | YAML errors from `DeserializationUtils.readYamlTree` | `io.swagger.v3.parser.util.YamlParseException`, with the Jackson exception as the cause |
 
 `maxYamlCodePoints` (`DeserializationUtils.getOptions().setMaxYamlCodePoints(...)` or the system property, default 3 MB) works as before. It now applies to OpenAPI 3.1 external references too.

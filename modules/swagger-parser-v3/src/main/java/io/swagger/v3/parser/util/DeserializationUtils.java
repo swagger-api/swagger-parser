@@ -13,9 +13,7 @@ import tools.jackson.dataformat.yaml.YAMLAnchorReplayingFactory;
 import tools.jackson.dataformat.yaml.YAMLFactory;
 import tools.jackson.dataformat.yaml.YAMLMapper;
 import tools.jackson.dataformat.yaml.YAMLReadFeature;
-import io.swagger.v3.core.util.Yaml;
 import io.swagger.v3.core.util.Json;
-import io.swagger.v3.core.util.Yaml31;
 import io.swagger.v3.core.util.Json31;
 import io.swagger.v3.parser.ObjectMapperFactory;
 import io.swagger.v3.parser.core.models.ParseOptions;
@@ -37,86 +35,12 @@ import java.util.regex.Pattern;
 public class DeserializationUtils {
 
     /**
-     * Settings for reading YAML. Only {@link #getMaxYamlCodePoints()} applies to the YAML reader; the other limits are
-     * set by Jackson 3: the nesting depth by {@code StreamReadConstraints} (500 levels, the same as for JSON) and the
-     * expansion of aliases by {@code YAMLAnchorReplayingParser} (9999 replayed events per document).
+     * Settings for reading YAML. The other limits are set by Jackson 3: the nesting depth by
+     * {@code StreamReadConstraints} (500 levels, the same as for JSON) and the expansion of aliases by
+     * {@code YAMLAnchorReplayingParser} (9999 replayed events per document).
      */
     public static class Options {
-        private Integer maxYamlDepth = System.getProperty("maxYamlDepth") == null ? 2000 : Integer.parseInt(System.getProperty("maxYamlDepth"));
-        private Long maxYamlReferences = System.getProperty("maxYamlReferences") == null ? 10000000L : Long.parseLong(System.getProperty("maxYamlReferences"));
-        private boolean validateYamlInput = System.getProperty("validateYamlInput") == null || Boolean.parseBoolean(System.getProperty("validateYamlInput"));
-        private boolean yamlCycleCheck = System.getProperty("yamlCycleCheck") == null || Boolean.parseBoolean(System.getProperty("yamlCycleCheck"));
         private Integer maxYamlCodePoints = System.getProperty("maxYamlCodePoints") == null ? 3 * 1024 * 1024 : Integer.parseInt(System.getProperty("maxYamlCodePoints"));
-        private Integer maxYamlAliasesForCollections = System.getProperty("maxYamlAliasesForCollections") == null ? Integer.MAX_VALUE : Integer.parseInt(System.getProperty("maxYamlAliasesForCollections"));
-        private boolean yamlAllowRecursiveKeys = System.getProperty("yamlAllowRecursiveKeys") == null || Boolean.parseBoolean(System.getProperty("yamlAllowRecursiveKeys"));
-
-        /**
-         * @deprecated has no effect: the nesting depth of a YAML document is limited by Jackson's
-         * {@code StreamReadConstraints} (500 levels by default), as for JSON.
-         */
-        @Deprecated
-        public Integer getMaxYamlDepth() {
-            return maxYamlDepth;
-        }
-
-        /**
-         * @deprecated has no effect: the nesting depth of a YAML document is limited by Jackson's
-         * {@code StreamReadConstraints} (500 levels by default), as for JSON.
-         */
-        @Deprecated
-        public void setMaxYamlDepth(Integer maxYamlDepth) {
-            this.maxYamlDepth = maxYamlDepth;
-        }
-
-        /**
-         * @deprecated has no effect: the expansion of aliases is limited by Jackson's
-         * {@code YAMLAnchorReplayingParser} (9999 replayed events per document).
-         */
-        @Deprecated
-        public Long getMaxYamlReferences() {
-            return maxYamlReferences;
-        }
-
-        /**
-         * @deprecated has no effect: the expansion of aliases is limited by Jackson's
-         * {@code YAMLAnchorReplayingParser} (9999 replayed events per document).
-         */
-        @Deprecated
-        public void setMaxYamlReferences(Long maxYamlReferences) {
-            this.maxYamlReferences = maxYamlReferences;
-        }
-
-        /**
-         * @deprecated has no effect: the limits of the YAML reader always apply.
-         */
-        @Deprecated
-        public boolean isValidateYamlInput() {
-            return validateYamlInput;
-        }
-
-        /**
-         * @deprecated has no effect: the limits of the YAML reader always apply.
-         */
-        @Deprecated
-        public void setValidateYamlInput(boolean validateYamlInput) {
-            this.validateYamlInput = validateYamlInput;
-        }
-
-        /**
-         * @deprecated has no effect: a YAML document with a cycle is always rejected.
-         */
-        @Deprecated
-        public boolean isYamlCycleCheck() {
-            return yamlCycleCheck;
-        }
-
-        /**
-         * @deprecated has no effect: a YAML document with a cycle is always rejected.
-         */
-        @Deprecated
-        public void setYamlCycleCheck(boolean yamlCycleCheck) {
-            this.yamlCycleCheck = yamlCycleCheck;
-        }
 
         /**
          * The maximum size of a YAML document, in code points (system property {@code maxYamlCodePoints}, default
@@ -128,40 +52,6 @@ public class DeserializationUtils {
 
         public void setMaxYamlCodePoints(Integer maxYamlCodePoints) {
             this.maxYamlCodePoints = maxYamlCodePoints;
-        }
-
-        /**
-         * @deprecated has no effect: the expansion of aliases is limited by Jackson's
-         * {@code YAMLAnchorReplayingParser} (9999 replayed events per document).
-         */
-        @Deprecated
-        public Integer getMaxYamlAliasesForCollections() {
-            return maxYamlAliasesForCollections;
-        }
-
-        /**
-         * @deprecated has no effect: the expansion of aliases is limited by Jackson's
-         * {@code YAMLAnchorReplayingParser} (9999 replayed events per document).
-         */
-        @Deprecated
-        public void setMaxYamlAliasesForCollections(Integer maxYamlAliasesForCollections) {
-            this.maxYamlAliasesForCollections = maxYamlAliasesForCollections;
-        }
-
-        /**
-         * @deprecated has no effect: a mapping key must be a scalar, so a key cannot be recursive.
-         */
-        @Deprecated
-        public boolean isYamlAllowRecursiveKeys() {
-            return yamlAllowRecursiveKeys;
-        }
-
-        /**
-         * @deprecated has no effect: a mapping key must be a scalar, so a key cannot be recursive.
-         */
-        @Deprecated
-        public void setYamlAllowRecursiveKeys(boolean yamlAllowRecursiveKeys) {
-            this.yamlAllowRecursiveKeys = yamlAllowRecursiveKeys;
         }
     }
 
@@ -175,44 +65,6 @@ public class DeserializationUtils {
 
     public static Options getOptions() {
         return options;
-    }
-
-    private static ObjectMapper yaml30Mapper = Yaml.mapper();
-
-    /**
-     * @deprecated has no effect on parsing: YAML is read by {@link #readYamlTree(String, ParseOptions, SwaggerParseResult)}.
-     * Set the YAML size limit with {@link #getOptions()}.
-     */
-    @Deprecated
-    public static void setYaml30Mapper(YAMLFactory yamlFactory) {
-        DeserializationUtils.yaml30Mapper = io.swagger.v3.core.util.ObjectMapperFactory.createYaml(yamlFactory);
-    }
-
-    /**
-     * @deprecated not used for parsing: YAML is read by {@link #readYamlTree(String, ParseOptions, SwaggerParseResult)}.
-     */
-    @Deprecated
-    public static ObjectMapper getYaml30Mapper() {
-        return yaml30Mapper;
-    }
-
-    private static ObjectMapper yaml31Mapper = Yaml31.mapper();
-
-    /**
-     * @deprecated has no effect on parsing: YAML is read by {@link #readYamlTree(String, ParseOptions, SwaggerParseResult)}.
-     * Set the YAML size limit with {@link #getOptions()}.
-     */
-    @Deprecated
-    public static void setYaml31Mapper(YAMLFactory yamlFactory) {
-        DeserializationUtils.yaml31Mapper = io.swagger.v3.core.util.ObjectMapperFactory.createYaml31(yamlFactory);
-    }
-
-    /**
-     * @deprecated not used for parsing: YAML is read by {@link #readYamlTree(String, ParseOptions, SwaggerParseResult)}.
-     */
-    @Deprecated
-    public static ObjectMapper getYaml31Mapper() {
-        return yaml31Mapper;
     }
 
     public static JsonNode deserializeIntoTree(String contents, String fileOrHost) {

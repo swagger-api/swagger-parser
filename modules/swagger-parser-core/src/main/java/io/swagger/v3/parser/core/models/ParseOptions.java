@@ -13,7 +13,6 @@ public class ParseOptions {
     private boolean allowEmptyStrings = true;
     private boolean validateExternalRefs = false;
     private boolean validateInternalRefs = true;
-    private boolean legacyYamlDeserialization = false;
     private boolean resolveRequestBody = false;
     private boolean resolveResponses = false;
     private boolean oaiAuthor;
@@ -103,24 +102,6 @@ public class ParseOptions {
 
     public void setValidateExternalRefs(boolean validateExternalRefs) {
         this.validateExternalRefs = validateExternalRefs;
-    }
-
-    /**
-     * @deprecated has no effect. YAML has a single reader (YAML 1.2, aliases expanded), so a document gives the same
-     * result on every path. Up to 2.x, {@code true} read YAML without resolving aliases.
-     */
-    @Deprecated
-    public boolean isLegacyYamlDeserialization() {
-        return legacyYamlDeserialization;
-    }
-
-    /**
-     * @deprecated has no effect. YAML has a single reader (YAML 1.2, aliases expanded), so a document gives the same
-     * result on every path. Up to 2.x, {@code true} read YAML without resolving aliases.
-     */
-    @Deprecated
-    public void setLegacyYamlDeserialization(boolean legacyYamlDeserialization) {
-        this.legacyYamlDeserialization = legacyYamlDeserialization;
     }
 
     public void setOaiAuthor(boolean oaiAuthor) {
