@@ -2,7 +2,6 @@ package io.swagger.v3.parser;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.parser.core.extensions.SwaggerParserExtension;
 import io.swagger.v3.parser.core.models.AuthorizationValue;
@@ -15,7 +14,6 @@ import io.swagger.v3.parser.reference.DereferencersFactory;
 import io.swagger.v3.parser.reference.OpenAPIDereferencer;
 import io.swagger.v3.parser.util.ClasspathHelper;
 import io.swagger.v3.parser.util.DeserializationUtils;
-import io.swagger.v3.parser.util.YamlParseException;
 import io.swagger.v3.parser.util.InlineModelResolver;
 import io.swagger.v3.parser.util.OpenAPIDeserializer;
 import io.swagger.v3.parser.util.RemoteUrl;
@@ -42,7 +40,6 @@ public class OpenAPIV3Parser implements SwaggerParserExtension {
 
     public static final String DISABLE_OAS31_RESOLVE = "disableOas31Resolve";
     private static final Logger LOGGER = LoggerFactory.getLogger(OpenAPIV3Parser.class);
-    private static final ObjectMapper JSON_MAPPER = ObjectMapperFactory.createJson();
     /**
      * Encoding of the resource content with OpenAPI spec to parse.
      */
@@ -160,12 +157,12 @@ public class OpenAPIV3Parser implements SwaggerParserExtension {
             final SwaggerParseResult deserializationUtilsResult = new SwaggerParseResult();
             try {
                 rootNode = DeserializationUtils.deserializeIntoTree(swaggerAsString, location, options, deserializationUtilsResult);
-            } catch (YamlParseException e) {
-                // YAML has one reader; there is no other reader to fall back to
+            } catch (RuntimeException e) {
+                // deserializeIntoTree wraps JSON errors; report Jackson's own message (for example a duplicate key)
+                if (e.getCause() instanceof JacksonException) {
+                    throw (JacksonException) e.getCause();
+                }
                 throw e;
-            } catch (Exception e) {
-                // JSON: read again to report the Jackson error (for example a duplicate key) with its original message
-                rootNode = JSON_MAPPER.readTree(swaggerAsString);
             }
 
             SwaggerParseResult result;
