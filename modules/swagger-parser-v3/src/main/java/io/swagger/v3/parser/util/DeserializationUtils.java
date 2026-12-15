@@ -6,6 +6,9 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.core.exc.StreamReadException;
 import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 import tools.jackson.dataformat.yaml.YAMLAnchorReplayingFactory;
 import tools.jackson.dataformat.yaml.YAMLFactory;
 import tools.jackson.dataformat.yaml.YAMLMapper;
@@ -22,6 +25,8 @@ import org.slf4j.LoggerFactory;
 import org.snakeyaml.engine.v2.api.LoadSettings;
 import org.snakeyaml.engine.v2.schema.CoreSchema;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -303,6 +308,9 @@ public class DeserializationUtils {
      * (a list of mappings as the value is not supported). Unsupported tags are ignored, and only the first document of
      * a stream is read.
      * <p>
+     * A float that is not finite ({@code .inf}, {@code -.inf}, {@code .nan}, or a value too large for a double such as
+     * {@code 1e400}) is returned as the string {@code "Infinity"}, {@code "-Infinity"} or {@code "NaN"}, as in 2.x.
+     * <p>
      * Limits: {@link Options#getMaxYamlCodePoints()}, the nesting depth of Jackson's {@code StreamReadConstraints}
      * (500 levels by default) and 9999 replayed events per document for aliases ({@code YAMLAnchorReplayingParser}).
      *
@@ -314,7 +322,7 @@ public class DeserializationUtils {
     public static JsonNode readYamlTree(String contents, ParseOptions parseOptions, SwaggerParseResult deserializationUtilsResult) {
         try {
             try {
-                return yamlReader(true).readTree(contents);
+                return replaceNonFiniteNumbers(yamlReader(true).readTree(contents));
             } catch (StreamReadException e) {
                 Matcher duplicate = JACKSON_DUPLICATE_KEY.matcher(String.valueOf(e.getOriginalMessage()));
                 if (!duplicate.matches()) {
@@ -324,12 +332,45 @@ public class DeserializationUtils {
                 if (deserializationUtilsResult != null) {
                     deserializationUtilsResult.message("Duplicate field " + duplicate.group(1));
                 }
-                return yamlReader(false).readTree(contents);
+                return replaceNonFiniteNumbers(yamlReader(false).readTree(contents));
             }
         } catch (JacksonException e) {
             LOGGER.warn("Error reading YAML: {}", e.getMessage());
             throw new YamlParseException(e.getMessage(), e);
         }
+    }
+
+    /**
+     * Replaces infinite and NaN numbers with their string form ({@code "Infinity"}, {@code "-Infinity"}, {@code "NaN"}),
+     * which is what 2.x produced. The parser converts number nodes to {@code BigDecimal}, which cannot hold these values.
+     */
+    private static JsonNode replaceNonFiniteNumbers(JsonNode node) {
+        if (isNonFinite(node)) {
+            return JsonNodeFactory.instance.stringNode(String.valueOf(node.doubleValue()));
+        }
+        if (node instanceof ObjectNode object) {
+            List<String> keys = new ArrayList<>(object.propertyNames());
+            for (String key : keys) {
+                JsonNode value = object.get(key);
+                JsonNode replaced = replaceNonFiniteNumbers(value);
+                if (replaced != value) {
+                    object.set(key, replaced);
+                }
+            }
+        } else if (node instanceof ArrayNode array) {
+            for (int i = 0; i < array.size(); i++) {
+                JsonNode value = array.get(i);
+                JsonNode replaced = replaceNonFiniteNumbers(value);
+                if (replaced != value) {
+                    array.set(i, replaced);
+                }
+            }
+        }
+        return node;
+    }
+
+    private static boolean isNonFinite(JsonNode node) {
+        return (node.isDouble() || node.isFloat()) && !Double.isFinite(node.doubleValue());
     }
 
     public static <T> T readYamlValue(String contents, Class<T> expectedType) {

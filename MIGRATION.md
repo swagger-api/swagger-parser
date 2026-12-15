@@ -111,7 +111,9 @@ These plain (unquoted) values are read differently:
 | `y:`, `on:`, `yes:` as a key | the key `"true"` (or a duplicate key error) | the key as written |
 | `010:`, `1.10:` as a key | the key `"8"`, `"1.1"` | the key as written |
 
-These are not changed: `true`/`false` (also `True`, `FALSE`), `null`/`~`/empty, hexadecimal `0x1F`, floats, `.inf`/`.nan`, aliases (expanded).
+These are not changed: `true`/`false` (also `True`, `FALSE`), `null`/`~`/empty, hexadecimal `0x1F`, floats, aliases (expanded).
+`.inf`, `-.inf`, `.nan` and floats too large for a double (`1e400`) are read as the strings `"Infinity"`, `"-Infinity"`
+and `"NaN"`, as in 2.x. In a numeric keyword such as `maximum` they are ignored.
 
 Values with a leading zero are often IDs, for example AWS account IDs and phone numbers in examples. YAML 1.1 read
 them as strings, because a number with a leading zero was octal and `8` and `9` are not octal digits. YAML 1.2 reads
