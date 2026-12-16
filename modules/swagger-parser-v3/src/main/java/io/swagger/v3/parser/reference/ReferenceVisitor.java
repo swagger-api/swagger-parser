@@ -241,6 +241,9 @@ public class ReferenceVisitor extends AbstractVisitor {
                 JsonNode node;
                 try {
                     node = parse(baseURI, this.reference.getAuths());
+                } catch (EmptyDocumentException e) {
+                    // the document was read and is empty: another URI does not help
+                    throw e;
                 } catch (Exception e) {
                     // we can not parse, try ref
                     baseURI = toBaseURI(ref);
@@ -312,17 +315,31 @@ public class ReferenceVisitor extends AbstractVisitor {
     }
 
     public JsonNode parse(String absoluteUri, List<AuthorizationValue> auths) throws Exception {
+        JsonNode node = deserializeIntoTree(read(absoluteUri, auths));
+        if (node.isMissingNode()) {
+            // an empty or comment-only document: report it as the OpenAPI 3.0 path does
+            throw new EmptyDocumentException(absoluteUri);
+        }
+        return node;
+    }
+
+    private String read(String absoluteUri, List<AuthorizationValue> auths) throws Exception {
         // check if the URL is defined as $id in current document
         if (context.getIdsCache().containsKey(absoluteUri)) {
-            return deserializeIntoTree(context.getIdsCache().get(absoluteUri));
-        } else {
-            Traverser idsTraverser = new IdsTraverser(context);
-            idsTraverser.traverse(context.getOpenApi(), null);
-            if (context.getIdsCache().containsKey(absoluteUri)) {
-                return deserializeIntoTree(context.getIdsCache().get(absoluteUri));
-            }
+            return context.getIdsCache().get(absoluteUri);
         }
+        Traverser idsTraverser = new IdsTraverser(context);
+        idsTraverser.traverse(context.getOpenApi(), null);
+        if (context.getIdsCache().containsKey(absoluteUri)) {
+            return context.getIdsCache().get(absoluteUri);
+        }
+        return readURI(absoluteUri, auths, permittedUrlsChecker);
+    }
 
-        return deserializeIntoTree(readURI(absoluteUri, auths, permittedUrlsChecker));
+    private static final class EmptyDocumentException extends RuntimeException {
+        EmptyDocumentException(String uri) {
+            super("An exception was thrown while trying to deserialize the contents of " + uri + " into a JsonNode tree",
+                    new IllegalArgumentException("No content to map due to end-of-input"));
+        }
     }
 }

@@ -13,6 +13,7 @@ import java.util.Arrays;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertNotNull;
 import static org.testng.Assert.assertNull;
+import static org.testng.Assert.assertTrue;
 
 public class AnchorTest {
 
@@ -110,10 +111,18 @@ public class AnchorTest {
                 "b: &b [*a,*a]\n" +
                 "c: &c [*b,*b]";
 
-        OpenAPI result = new OpenAPIV3Parser().readContents(yaml,null,null).getOpenAPI();
-        assertEquals(Json.pretty(result), "null");
-        result = new OpenAPIV3Parser().readContents(yaml2,null,null).getOpenAPI();
-        assertEquals(Json.pretty(result), "null");
+        // Jackson replays at most 9999 events through aliases (YAMLAnchorReplayingParser.MAX_EVENTS)
+        for (String bomb : new String[]{yaml, yaml2}) {
+            SwaggerParseResult result = new OpenAPIV3Parser().readContents(bomb, null, null);
+            assertNull(result.getOpenAPI());
+            assertEquals(result.getMessages().size(), 1, result.getMessages().toString());
+            assertTrue(result.getMessages().get(0).startsWith(
+                    "too many events to replay: 10000 exceeds the maximum allowed (9999"), result.getMessages().get(0));
+        }
+
+        // a small document with aliases is read; it is not an OpenAPI document, but the aliases are not rejected
+        SwaggerParseResult small = new OpenAPIV3Parser().readContents(yaml3, null, null);
+        assertTrue(small.getMessages().stream().noneMatch(m -> m.contains("too many events")), small.getMessages().toString());
 
     }
 

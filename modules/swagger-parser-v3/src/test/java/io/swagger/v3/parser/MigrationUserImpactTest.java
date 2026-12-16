@@ -205,4 +205,29 @@ public class MigrationUserImpactTest {
             Files.delete(dir);
         }
     }
+
+    @Test
+    public void commentOnlyExternalRefFileIsReportedInOpenApi31() throws Exception {
+        // A blank file ("" or only whitespace) never reaches the YAML reader: the OpenAPI 3.1 path treats it as not
+        // found and reports "Could not find ... on the classpath", as in 2.x. A comment-only file is read as YAML.
+        Path dir = Files.createTempDirectory("empty-ref-31");
+        try {
+            Files.writeString(dir.resolve("main.yaml"), HEAD.replace("3.0.3", "3.1.0")
+                    + "paths: {}\ncomponents:\n  schemas:\n    A:\n      $ref: './empty.yaml'\n");
+            for (String empty : new String[]{"# only a comment\n", "# one\n\n# two\n"}) {
+                Files.writeString(dir.resolve("empty.yaml"), empty);
+                ParseOptions options = new ParseOptions();
+                options.setResolve(true);
+                SwaggerParseResult r = new OpenAPIV3Parser().readLocation(dir.resolve("main.yaml").toString(), null, options);
+                assertEquals(r.getOpenAPI().getComponents().getSchemas().get("A").get$ref(), "./empty.yaml", "[" + empty + "]");
+                assertEquals(r.getMessages(), List.of("An exception was thrown while trying to deserialize the contents of "
+                        + dir.resolve("empty.yaml").toUri().getPath() + " into a JsonNode tree"), "[" + empty + "]");
+            }
+        } finally {
+            for (String f : new String[]{"main.yaml", "empty.yaml"}) {
+                Files.deleteIfExists(dir.resolve(f));
+            }
+            Files.delete(dir);
+        }
+    }
 }
