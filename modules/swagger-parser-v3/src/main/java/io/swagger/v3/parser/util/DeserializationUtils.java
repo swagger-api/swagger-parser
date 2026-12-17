@@ -1,86 +1,51 @@
 package io.swagger.v3.parser.util;
 
 import tools.jackson.core.JacksonException;
-import tools.jackson.core.StreamWriteFeature;
-import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.SerializationFeature;
-import tools.jackson.databind.cfg.DateTimeFeature;
-import tools.jackson.databind.cfg.EnumFeature;
-import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.core.exc.StreamReadException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.dataformat.yaml.YAMLAnchorReplayingFactory;
 import tools.jackson.dataformat.yaml.YAMLFactory;
-import io.swagger.v3.core.util.Yaml;
+import tools.jackson.dataformat.yaml.YAMLMapper;
+import tools.jackson.dataformat.yaml.YAMLReadFeature;
 import io.swagger.v3.core.util.Json;
-import io.swagger.v3.core.util.Yaml31;
 import io.swagger.v3.core.util.Json31;
 import io.swagger.v3.parser.ObjectMapperFactory;
 import io.swagger.v3.parser.core.models.ParseOptions;
 import io.swagger.v3.parser.core.models.SwaggerParseResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.yaml.snakeyaml.DumperOptions;
-import org.yaml.snakeyaml.LoaderOptions;
-import org.yaml.snakeyaml.constructor.BaseConstructor;
-import org.yaml.snakeyaml.constructor.DuplicateKeyException;
-import org.yaml.snakeyaml.constructor.SafeConstructor;
-import org.yaml.snakeyaml.nodes.MappingNode;
-import org.yaml.snakeyaml.nodes.Node;
-import org.yaml.snakeyaml.nodes.NodeTuple;
-import org.yaml.snakeyaml.nodes.Tag;
-import org.yaml.snakeyaml.representer.Representer;
-import org.yaml.snakeyaml.resolver.Resolver;
+import org.snakeyaml.engine.v2.api.LoadSettings;
+import org.snakeyaml.engine.v2.schema.CoreSchema;
 
-import java.lang.reflect.Method;
 import java.util.ArrayList;
-import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+/**
+ * Reads OpenAPI documents. YAML is read by Jackson 3 YAML as YAML 1.2 (Core schema), with aliases and {@code <<} merge
+ * keys expanded; see {@link #readYamlTree(String, ParseOptions, SwaggerParseResult)}.
+ */
 public class DeserializationUtils {
 
+    /**
+     * Settings for reading YAML. The other limits are set by Jackson 3: the nesting depth by
+     * {@code StreamReadConstraints} (500 levels, the same as for JSON) and the expansion of aliases by
+     * {@code YAMLAnchorReplayingParser} (9999 replayed events per document).
+     */
     public static class Options {
-        private Integer maxYamlDepth = System.getProperty("maxYamlDepth") == null ? 2000 : Integer.parseInt(System.getProperty("maxYamlDepth"));
-        private Long maxYamlReferences = System.getProperty("maxYamlReferences") == null ? 10000000L : Long.parseLong(System.getProperty("maxYamlReferences"));
-        private boolean validateYamlInput = System.getProperty("validateYamlInput") == null || Boolean.parseBoolean(System.getProperty("validateYamlInput"));
-        private boolean yamlCycleCheck = System.getProperty("yamlCycleCheck") == null || Boolean.parseBoolean(System.getProperty("yamlCycleCheck"));
         private Integer maxYamlCodePoints = System.getProperty("maxYamlCodePoints") == null ? 3 * 1024 * 1024 : Integer.parseInt(System.getProperty("maxYamlCodePoints"));
-        private Integer maxYamlAliasesForCollections = System.getProperty("maxYamlAliasesForCollections") == null ? Integer.MAX_VALUE : Integer.parseInt(System.getProperty("maxYamlAliasesForCollections"));
-        private boolean yamlAllowRecursiveKeys = System.getProperty("yamlAllowRecursiveKeys") == null || Boolean.parseBoolean(System.getProperty("yamlAllowRecursiveKeys"));
 
-
-        public Integer getMaxYamlDepth() {
-            return maxYamlDepth;
-        }
-
-        public void setMaxYamlDepth(Integer maxYamlDepth) {
-            this.maxYamlDepth = maxYamlDepth;
-        }
-
-        public Long getMaxYamlReferences() {
-            return maxYamlReferences;
-        }
-
-        public void setMaxYamlReferences(Long maxYamlReferences) {
-            this.maxYamlReferences = maxYamlReferences;
-        }
-
-        public boolean isValidateYamlInput() {
-            return validateYamlInput;
-        }
-
-        public void setValidateYamlInput(boolean validateYamlInput) {
-            this.validateYamlInput = validateYamlInput;
-        }
-
-        public boolean isYamlCycleCheck() {
-            return yamlCycleCheck;
-        }
-
-        public void setYamlCycleCheck(boolean yamlCycleCheck) {
-            this.yamlCycleCheck = yamlCycleCheck;
-        }
-
+        /**
+         * The maximum size of a YAML document, in code points (system property {@code maxYamlCodePoints}, default
+         * 3 MB). A larger document is rejected.
+         */
         public Integer getMaxYamlCodePoints() {
             return maxYamlCodePoints;
         }
@@ -88,85 +53,33 @@ public class DeserializationUtils {
         public void setMaxYamlCodePoints(Integer maxYamlCodePoints) {
             this.maxYamlCodePoints = maxYamlCodePoints;
         }
-
-        public Integer getMaxYamlAliasesForCollections() {
-            return maxYamlAliasesForCollections;
-        }
-
-        public void setMaxYamlAliasesForCollections(Integer maxYamlAliasesForCollections) {
-            this.maxYamlAliasesForCollections = maxYamlAliasesForCollections;
-        }
-
-        public boolean isYamlAllowRecursiveKeys() {
-            return yamlAllowRecursiveKeys;
-        }
-
-        public void setYamlAllowRecursiveKeys(boolean yamlAllowRecursiveKeys) {
-            this.yamlAllowRecursiveKeys = yamlAllowRecursiveKeys;
-        }
     }
 
     private static final Options options = new Options();
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DeserializationUtils.class);
 
+    private static final ObjectMapper JSON_MAPPER = ObjectMapperFactory.createJson();
+
+    private static final Pattern JACKSON_DUPLICATE_KEY = Pattern.compile("Duplicate Object property \"(.*)\"");
+
     public static Options getOptions() {
         return options;
-    }
-
-    private static final ObjectMapper JSON_MAPPER_FOR_YAML = JsonMapper.builder()
-            .configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false)
-            .configure(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS, false)
-            .configure(EnumFeature.WRITE_ENUMS_USING_TO_STRING, true)
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-            .configure(StreamWriteFeature.WRITE_BIGDECIMAL_AS_PLAIN, true)
-            .build();
-
-    private static ObjectMapper yaml30Mapper = Yaml.mapper();
-
-    public static void setYaml30Mapper(YAMLFactory yamlFactory) {
-        DeserializationUtils.yaml30Mapper = io.swagger.v3.core.util.ObjectMapperFactory.createYaml(yamlFactory);
-    }
-
-    public static ObjectMapper getYaml30Mapper() {
-        return yaml30Mapper;
-    }
-
-    private static ObjectMapper yaml31Mapper = Yaml31.mapper();
-
-    public static void setYaml31Mapper(YAMLFactory yamlFactory) {
-        DeserializationUtils.yaml31Mapper = io.swagger.v3.core.util.ObjectMapperFactory.createYaml31(yamlFactory);
-    }
-
-    public static ObjectMapper getYaml31Mapper() {
-        return yaml31Mapper;
-    }
-
-    public static class CustomResolver extends Resolver {
-
-        /*
-         * do not resolve timestamp
-         */
-        protected void addImplicitResolvers() {
-            addImplicitResolver(Tag.BOOL, BOOL, "yYnNtTfFoO");
-            addImplicitResolver(Tag.INT, INT, "-+0123456789");
-            addImplicitResolver(Tag.FLOAT, FLOAT, "-+0123456789.");
-            addImplicitResolver(Tag.MERGE, MERGE, "<");
-            addImplicitResolver(Tag.NULL, NULL, "~nN\0");
-            addImplicitResolver(Tag.NULL, EMPTY, null);
-        }
     }
 
     public static JsonNode deserializeIntoTree(String contents, String fileOrHost) {
         return deserializeIntoTree(contents, fileOrHost, null, new SwaggerParseResult());
     }
 
+    /**
+     * @throws YamlParseException if the contents are YAML that cannot be read
+     */
     public static JsonNode deserializeIntoTree(String contents, String uri, ParseOptions parseOptions, SwaggerParseResult deserializationUtilsResult) {
         JsonNode result;
 
         try {
             if (isJson(contents)) {
-                result = ObjectMapperFactory.createJson().readTree(contents);
+                result = JSON_MAPPER.readTree(contents);
             } else {
                 result = readYamlTree(contents, parseOptions, deserializationUtilsResult);
             }
@@ -184,30 +97,17 @@ public class DeserializationUtils {
     public static <T> T deserialize(Object contents, String fileOrHost, Class<T> expectedType, boolean openapi31) {
         T result;
 
-        boolean isJson = false;
-
-        if (contents instanceof String && isJson((String)contents)) {
-            isJson = true;
-        }
-
         try {
-            if (contents instanceof String) {
-                ObjectMapper mapper = Json.mapper();
-                if (isJson) {
-                    if (openapi31) {
-                        mapper = Json31.mapper();
-                    }
-                } else {
-                    if (openapi31) {
-                        mapper = getYaml31Mapper();
-                    } else {
-                        mapper = getYaml30Mapper();
-                    }
-                }
-                result = mapper.readValue((String) contents, expectedType);
+            ObjectMapper mapper = openapi31 ? Json31.mapper() : Json.mapper();
+            if (contents instanceof String json && isJson(json)) {
+                result = mapper.readValue(json, expectedType);
             } else {
-                ObjectMapper mapper = openapi31 ? Json31.mapper() : Json.mapper();
-                result = mapper.convertValue(contents, expectedType);
+                Object value = contents instanceof String yaml ? readYamlTree(yaml) : contents;
+                if (value instanceof JsonNode node && node.isMissingNode()) {
+                    // an empty or comment-only document: fail as 2.x did, instead of returning null
+                    throw new IllegalArgumentException("No content to map due to end-of-input");
+                }
+                result = mapper.convertValue(value, expectedType);
             }
         } catch (Exception e) {
             throw new RuntimeException("An exception was thrown while trying to deserialize the contents of " + fileOrHost + " into type " + expectedType, e);
@@ -220,266 +120,117 @@ public class DeserializationUtils {
         return contents.trim().startsWith("{");
     }
 
-    public static LoaderOptions buildLoaderOptions() {
-        LoaderOptions loaderOptions = new LoaderOptions();
-        try {
-            Method method = LoaderOptions.class.getMethod("setMaxAliasesForCollections", int.class);
-            method.invoke(loaderOptions, options.getMaxYamlAliasesForCollections());
-            method = LoaderOptions.class.getMethod("setAllowRecursiveKeys", boolean.class);
-            method.invoke(loaderOptions, options.isYamlAllowRecursiveKeys());
-            method = LoaderOptions.class.getMethod("setAllowDuplicateKeys", boolean.class);
-            method.invoke(loaderOptions, false);
-            method = LoaderOptions.class.getMethod("setCodePointLimit", int.class);
-            method.invoke(loaderOptions, options.getMaxYamlCodePoints());
+    /**
+     * The snakeyaml-engine settings used to read YAML, built from {@link #getOptions()}: YAML 1.2 Core schema and
+     * the code point limit. Duplicate keys are allowed (the last value is used).
+     */
+    public static LoadSettings buildLoadSettings() {
+        return LoadSettings.builder()
+                .setSchema(new CoreSchema())
+                .setCodePointLimit(options.getMaxYamlCodePoints())
+                .setAllowDuplicateKeys(true)
+                .build();
+    }
 
-        } catch (ReflectiveOperationException e) {
-            LOGGER.debug("using snakeyaml < 1.25, not setting YAML Billion Laughs Attack snakeyaml level protection");
-        }
-        return loaderOptions;
+    /*
+     * Jackson 3 YAML with the YAML 1.2 Core schema. The anchor-replaying factory expands aliases and applies `<<`
+     * merge keys. Octal parsing is off, so `012` is 12 as in YAML 1.2. Only the first document of a stream is read.
+     */
+    private static ObjectMapper yamlReader(boolean strictDuplicates) {
+        YAMLFactory factory = YAMLAnchorReplayingFactory.builder()
+                .loadSettings(buildLoadSettings())
+                .disable(YAMLReadFeature.PARSE_OCTAL_NUMBERS)
+                .configure(StreamReadFeature.STRICT_DUPLICATE_DETECTION, strictDuplicates)
+                .build();
+        return new YAMLMapper(factory).rebuild()
+                .disable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                .build();
     }
 
     public static JsonNode readYamlTree(String contents) {
         return readYamlTree(contents, null, new SwaggerParseResult());
     }
-    public static JsonNode readYamlTree(String contents, ParseOptions parseOptions, SwaggerParseResult deserializationUtilsResult) {
 
-        if (parseOptions != null && parseOptions.isLegacyYamlDeserialization()) {
-            org.yaml.snakeyaml.Yaml yaml = new org.yaml.snakeyaml.Yaml(new SafeConstructor(buildLoaderOptions()));
-            return Json.mapper().convertValue(yaml.load(contents), JsonNode.class);
-        }
+    /**
+     * Reads a YAML document into a tree. This is the only YAML reader of the parser.
+     * <p>
+     * The document is read by Jackson 3 YAML as YAML 1.2 with the Core schema: only {@code true}/{@code false} are
+     * booleans, {@code 012} is the integer 12 and {@code 0o12} is the integer 10, and timestamps stay strings. Mapping
+     * keys keep their text as written. Aliases are expanded and a {@code <<} merge key with a mapping value is applied
+     * (a list of mappings as the value is not supported). Unsupported tags are ignored, and only the first document of
+     * a stream is read.
+     * <p>
+     * A float that is not finite ({@code .inf}, {@code -.inf}, {@code .nan}, or a value too large for a double such as
+     * {@code 1e400}) is returned as the string {@code "Infinity"}, {@code "-Infinity"} or {@code "NaN"}, as in 2.x.
+     * <p>
+     * Limits: {@link Options#getMaxYamlCodePoints()}, the nesting depth of Jackson's {@code StreamReadConstraints}
+     * (500 levels by default) and 9999 replayed events per document for aliases ({@code YAMLAnchorReplayingParser}).
+     *
+     * @param parseOptions not used; kept for compatibility
+     * @param deserializationUtilsResult receives the first duplicate key ({@code Duplicate field x}; the last value is
+     *                                   used); may be {@code null}
+     * @throws YamlParseException if the YAML is not valid, has a cycle or exceeds a limit
+     */
+    public static JsonNode readYamlTree(String contents, ParseOptions parseOptions, SwaggerParseResult deserializationUtilsResult) {
         try {
-            org.yaml.snakeyaml.Yaml yaml;
-            if (options.isValidateYamlInput()) {
-                yaml = buildSnakeYaml(new CustomSnakeYamlConstructor());
-            } else {
-                yaml = buildSnakeYaml(new SafeConstructor(buildLoaderOptions()));
+            try {
+                return replaceNonFiniteNumbers(yamlReader(true).readTree(contents));
+            } catch (StreamReadException e) {
+                Matcher duplicate = JACKSON_DUPLICATE_KEY.matcher(String.valueOf(e.getOriginalMessage()));
+                if (!duplicate.matches()) {
+                    throw e;
+                }
+                // keep the 2.x behaviour: report the (first) duplicate key and use the last value
+                if (deserializationUtilsResult != null) {
+                    deserializationUtilsResult.message("Duplicate field " + duplicate.group(1));
+                }
+                return replaceNonFiniteNumbers(yamlReader(false).readTree(contents));
             }
-            Object o = yaml.load(contents);
-            if (options.isValidateYamlInput()) {
-                boolean res = exceedsLimits(o, null, 0, new IdentityHashMap<>(), deserializationUtilsResult);
-                if (res) {
-                    LOGGER.warn("Error converting snake-parsed yaml to JsonNode");
-                    return getYaml30Mapper().readTree(contents);
+        } catch (JacksonException e) {
+            LOGGER.warn("Error reading YAML: {}", e.getMessage());
+            throw new YamlParseException(e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Replaces infinite and NaN numbers with their string form ({@code "Infinity"}, {@code "-Infinity"}, {@code "NaN"}),
+     * which is what 2.x produced. The parser converts number nodes to {@code BigDecimal}, which cannot hold these values.
+     */
+    private static JsonNode replaceNonFiniteNumbers(JsonNode node) {
+        if (isNonFinite(node)) {
+            return JsonNodeFactory.instance.stringNode(String.valueOf(node.doubleValue()));
+        }
+        if (node instanceof ObjectNode object) {
+            List<String> keys = new ArrayList<>(object.propertyNames());
+            for (String key : keys) {
+                JsonNode value = object.get(key);
+                JsonNode replaced = replaceNonFiniteNumbers(value);
+                if (replaced != value) {
+                    object.set(key, replaced);
                 }
             }
-            try {
-                String objAsJsonStr = JSON_MAPPER_FOR_YAML.writeValueAsString(o);
-                return JSON_MAPPER_FOR_YAML.readTree(objAsJsonStr);
-            } catch (Exception e) {
-                //
+        } else if (node instanceof ArrayNode array) {
+            for (int i = 0; i < array.size(); i++) {
+                JsonNode value = array.get(i);
+                JsonNode replaced = replaceNonFiniteNumbers(value);
+                if (replaced != value) {
+                    array.set(i, replaced);
+                }
             }
-            return Json.mapper().convertValue(o, JsonNode.class);
-        } catch (Exception e) {
-            LOGGER.warn(e.getMessage(), e);
-            if (deserializationUtilsResult != null) {
-                deserializationUtilsResult.message(e.getMessage());
-            }
-            try {
-                return Yaml.mapper().readTree(contents);
-            } catch (Exception ee) {
-                LOGGER.error("Error parsing content", ee);
-                throw new RuntimeException(e);
-            }
-
         }
+        return node;
+    }
+
+    private static boolean isNonFinite(JsonNode node) {
+        return (node.isDouble() || node.isFloat()) && !Double.isFinite(node.doubleValue());
     }
 
     public static <T> T readYamlValue(String contents, Class<T> expectedType) {
         return readYamlValue(contents, expectedType, false);
     }
+
     public static <T> T readYamlValue(String contents, Class<T> expectedType, boolean openapi31) {
-        org.yaml.snakeyaml.Yaml yaml = new org.yaml.snakeyaml.Yaml(new SafeConstructor(buildLoaderOptions()));
         ObjectMapper jsonMapper = openapi31 ? Json31.mapper() : Json.mapper();
-        return jsonMapper.convertValue(yaml.load(contents), expectedType);
-    }
-
-    public static org.yaml.snakeyaml.Yaml buildSnakeYaml(BaseConstructor constructor) {
-        try {
-            LoaderOptions.class.getMethod("getMaxAliasesForCollections");
-        } catch (NoSuchMethodException e) {
-            return new org.yaml.snakeyaml.Yaml(constructor);
-        }
-        try {
-            LoaderOptions loaderOptions = buildLoaderOptions();
-            return new org.yaml.snakeyaml.Yaml(constructor, new Representer(new DumperOptions()), new DumperOptions(), loaderOptions, new CustomResolver());
-        } catch (Exception e) {
-            //
-            LOGGER.error("error building snakeYaml", e);
-        }
-        return new org.yaml.snakeyaml.Yaml(constructor);
-    }
-
-    private static boolean exceedsLimits(Object o, Object parent, Integer depth, Map<Object, Long> visited, SwaggerParseResult errorOutput) {
-
-        if (o == null) return false;
-        if (!(o instanceof List) && !(o instanceof Map)) return false;
-        if (depth > options.getMaxYamlDepth()) {
-            String msg = String.format("snake-yaml result exceeds max depth %d; threshold can be increased if needed by setting system property `maxYamlDepth` to a higher value.", options.getMaxYamlDepth());
-            LOGGER.warn(msg);
-            if (errorOutput != null) {
-                errorOutput.message(msg);
-            }
-            return true;
-        }
-        int currentDepth = depth;
-        if (visited.containsKey(o)) {
-            Object target = parent;
-            if (target == null) {
-                target = o;
-            }
-            if (options.isYamlCycleCheck()) {
-                boolean res = hasReference(o, target, 0, new IdentityHashMap<Object, Long>(), errorOutput);
-                if (res) {
-                    return true;
-                }
-            }
-            if (visited.get(o) > options.getMaxYamlReferences()) {
-                String msg = String.format("snake-yaml result exceeds max references %d; threshold can be increased if needed by setting system property `maxYamlReferences` to a higher value.", options.getMaxYamlReferences());
-                LOGGER.warn(msg);
-                if (errorOutput != null) {
-                    errorOutput.message(msg);
-                }
-                return true;
-            }
-            visited.put(o, visited.get(o) + 1);
-
-        } else {
-            visited.put(o, 1L);
-        }
-
-        if (o instanceof Map) {
-            for (Object k : ((Map) o).keySet()) {
-                boolean res = exceedsLimits(k, o, currentDepth + 1, visited, errorOutput);
-                if (res) {
-                    return true;
-                }
-            }
-            for (Object v : ((Map) o).values()) {
-                boolean res = exceedsLimits(v, o, currentDepth + 1, visited, errorOutput);
-                if (res) {
-                    return true;
-                }
-            }
-
-        } else if (o instanceof List) {
-            for (Object v: ((List)o)) {
-                boolean res = exceedsLimits(v, o, currentDepth + 1, visited, errorOutput);
-                if (res) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    private static boolean hasReference(Object o, Object target, Integer depth, Map<Object, Long> visited, SwaggerParseResult errorOutput) {
-
-        if (o == null || target == null) return false;
-        if (!(o instanceof List) && !(o instanceof Map)) return false;
-        if (!(target instanceof List) && !(target instanceof Map)) return false;
-        if (depth > options.getMaxYamlDepth()) {
-            String msg = String.format("snake-yaml result exceeds max depth %d; threshold can be increased if needed by setting system property `maxYamlDepth` to a higher value.", options.getMaxYamlDepth());
-            LOGGER.warn(msg);
-            if (errorOutput != null) {
-                errorOutput.message(msg);
-            }
-            return true;
-        }
-        int currentDepth = depth;
-        if (visited.containsKey(target)) {
-            return false;
-        }
-        visited.put(o, 1L);
-        ArrayList children = new ArrayList();
-        if (o instanceof Map) {
-            children.addAll(((Map)o).keySet());
-            children.addAll(((Map)o).values());
-
-        } else if (o instanceof List) {
-            children.addAll((List)o);
-        }
-        for (Object v : children) {
-            if (v == target) {
-                String msg = "detected cycle in snake-yaml result; cycle check can be disabled by setting system property `yamlCycleCheck` to false.";
-                LOGGER.warn(msg);
-                if (errorOutput != null) {
-                    errorOutput.message(msg);
-                }
-                return true;
-            }
-            boolean res = hasReference(v, target, currentDepth + 1, visited, errorOutput);
-            if (res) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    static class SnakeException extends RuntimeException {
-        public SnakeException() {
-            super();
-        }
-        public SnakeException(String msg) {
-            super(msg);
-        }
-
-        public SnakeException(String message, Throwable cause) {
-            super(message, cause);
-        }
-
-    }
-
-    static class CustomSnakeYamlConstructor extends SafeConstructor {
-
-        public CustomSnakeYamlConstructor() {
-            super(buildLoaderOptions());
-        }
-
-        private boolean checkNode(MappingNode node, Integer depth) {
-            if (node.getValue() == null) return true;
-            if (depth > options.getMaxYamlDepth()) return false;
-            int currentDepth = depth;
-            List<NodeTuple> list = node.getValue();
-            for (NodeTuple t : list) {
-                Node n = t.getKeyNode();
-                if (n instanceof MappingNode) {
-                    boolean res = checkNode((MappingNode) n, currentDepth + 1);
-                    if (!res) {
-                        return false;
-                    }
-                }
-            }
-            return true;
-        }
-
-        @Override
-        public Object getSingleData(Class<?> type) {
-            try {
-                Node node = this.composer.getSingleNode();
-                if (node != null) {
-                    if (node instanceof MappingNode) {
-                        if (!checkNode((MappingNode) node, 0)) {
-                            LOGGER.warn("yaml tree depth exceeds max depth {}; threshold can be increased if needed by setting  system property `maxYamlDepth` to a higher value.", options.getMaxYamlDepth());
-                            throw new SnakeException("yaml tree depth exceeds max " + options.getMaxYamlDepth());
-                        }
-                    }
-                    if (Object.class != type) {
-                        node.setTag(new Tag(type));
-                    } else if (this.rootTag != null) {
-                        node.setTag(this.rootTag);
-                    }
-
-                    return this.constructDocument(node);
-                } else {
-                    return null;
-                }
-            } catch (StackOverflowError e) {
-                throw new SnakeException("StackOverflow safe-checking yaml content (maxDepth " + options.getMaxYamlDepth() + ")", e);
-            } catch (DuplicateKeyException e) {
-                throw new SnakeException(e.getProblem().replace("found duplicate key", "Duplicate field"));
-            } catch (Exception e) {
-                throw new SnakeException(e.getMessage() + "; Max code points: " + options.getMaxYamlCodePoints(), e);
-            }
-        }
+        return jsonMapper.convertValue(readYamlTree(contents), expectedType);
     }
 }

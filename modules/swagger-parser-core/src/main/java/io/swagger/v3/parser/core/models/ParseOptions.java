@@ -13,7 +13,6 @@ public class ParseOptions {
     private boolean allowEmptyStrings = true;
     private boolean validateExternalRefs = false;
     private boolean validateInternalRefs = true;
-    private boolean legacyYamlDeserialization = false;
     private boolean resolveRequestBody = false;
     private boolean resolveResponses = false;
     private boolean oaiAuthor;
@@ -103,17 +102,6 @@ public class ParseOptions {
 
     public void setValidateExternalRefs(boolean validateExternalRefs) {
         this.validateExternalRefs = validateExternalRefs;
-    }
-
-    /**
-     * if set to true, triggers YAML deserialization as done up to 2.0.30, not supporting YAML Anchors safe resolution.
-     */
-    public boolean isLegacyYamlDeserialization() {
-        return legacyYamlDeserialization;
-    }
-
-    public void setLegacyYamlDeserialization(boolean legacyYamlDeserialization) {
-        this.legacyYamlDeserialization = legacyYamlDeserialization;
     }
 
     public void setOaiAuthor(boolean oaiAuthor) {

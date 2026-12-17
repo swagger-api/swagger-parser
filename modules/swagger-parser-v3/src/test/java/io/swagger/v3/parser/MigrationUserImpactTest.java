@@ -6,6 +6,8 @@ import io.swagger.v3.parser.core.models.ParseOptions;
 import io.swagger.v3.parser.core.models.SwaggerParseResult;
 import org.testng.annotations.Test;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
@@ -144,5 +146,88 @@ public class MigrationUserImpactTest {
     public void nonStringParameterNameIsReadAsText() {
         SwaggerParseResult r = parse(HEAD + "paths:\n  /a:\n    get:\n      parameters:\n        - name: 12\n          in: query\n          schema: {type: string}\n      responses:\n        '200': {description: ok}\n");
         assertEquals(r.getOpenAPI().getPaths().get("/a").getGet().getParameters().get(0).getName(), "12");
+    }
+
+    // ---- MIGRATION.md: "YAML is read as YAML 1.2" (.inf, .nan and floats too big for a double, as in 2.x) ----
+
+    private static final String[][] NON_FINITE = {
+            {".inf", "Infinity"}, {"-.Inf", "-Infinity"}, {".nan", "NaN"}, {"1e400", "Infinity"}};
+
+    private static String nonFiniteDoc(String version, String value) {
+        return "openapi: " + version + "\ninfo:\n  title: t\n  version: '1'\npaths: {}\ncomponents:\n  schemas:\n    T:\n"
+                + "      type: number\n      example: " + value + "\n      default: " + value + "\n      maximum: " + value + "\n";
+    }
+
+    @Test
+    public void nonFiniteFloatsKeepTheSchemaInOpenApi30() {
+        for (String[] v : NON_FINITE) {
+            SwaggerParseResult r = parse(nonFiniteDoc("3.0.3", v[0]));
+            Schema<?> t = r.getOpenAPI().getComponents().getSchemas().get("T");
+            assertNotNull(t, v[0] + ": " + r.getMessages());
+            assertNull(t.getMaximum(), v[0]);
+            assertTrue(r.getMessages().isEmpty(), v[0] + ": " + r.getMessages());
+        }
+    }
+
+    @Test
+    public void nonFiniteFloatsAreReadAsTextInOpenApi31() {
+        for (String[] v : NON_FINITE) {
+            SwaggerParseResult r = parse(nonFiniteDoc("3.1.0", v[0]));
+            Schema<?> t = r.getOpenAPI().getComponents().getSchemas().get("T");
+            assertNotNull(t, v[0] + ": " + r.getMessages());
+            assertEquals(t.getExample(), v[1], v[0]);
+            assertNull(t.getMaximum(), v[0]);
+            assertTrue(r.getMessages().isEmpty(), v[0] + ": " + r.getMessages());
+        }
+    }
+
+    // ---- an empty external $ref file is reported, as in 2.x ----
+
+    @Test
+    public void emptyExternalRefFileIsReportedAndTheRefIsKept() throws Exception {
+        Path dir = Files.createTempDirectory("empty-ref");
+        try {
+            Files.writeString(dir.resolve("main.yaml"), HEAD + "paths: {}\ncomponents:\n  schemas:\n    A:\n      $ref: './empty.yaml'\n");
+            for (String empty : new String[]{"", "# only a comment\n", "\n   \n"}) {
+                Files.writeString(dir.resolve("empty.yaml"), empty);
+                ParseOptions options = new ParseOptions();
+                options.setResolve(true);
+                SwaggerParseResult r = new OpenAPIV3Parser().readLocation(dir.resolve("main.yaml").toString(), null, options);
+                assertEquals(r.getOpenAPI().getComponents().getSchemas().get("A").get$ref(), "./empty.yaml", "[" + empty + "]");
+                assertTrue(r.getMessages().stream().anyMatch(m -> m.startsWith(
+                        "An exception was thrown while trying to deserialize the contents of ./empty.yaml")),
+                        "[" + empty + "]: " + r.getMessages());
+            }
+        } finally {
+            for (String f : new String[]{"main.yaml", "empty.yaml"}) {
+                Files.deleteIfExists(dir.resolve(f));
+            }
+            Files.delete(dir);
+        }
+    }
+
+    @Test
+    public void commentOnlyExternalRefFileIsReportedInOpenApi31() throws Exception {
+        // A blank file ("" or only whitespace) never reaches the YAML reader: the OpenAPI 3.1 path treats it as not
+        // found and reports "Could not find ... on the classpath", as in 2.x. A comment-only file is read as YAML.
+        Path dir = Files.createTempDirectory("empty-ref-31");
+        try {
+            Files.writeString(dir.resolve("main.yaml"), HEAD.replace("3.0.3", "3.1.0")
+                    + "paths: {}\ncomponents:\n  schemas:\n    A:\n      $ref: './empty.yaml'\n");
+            for (String empty : new String[]{"# only a comment\n", "# one\n\n# two\n"}) {
+                Files.writeString(dir.resolve("empty.yaml"), empty);
+                ParseOptions options = new ParseOptions();
+                options.setResolve(true);
+                SwaggerParseResult r = new OpenAPIV3Parser().readLocation(dir.resolve("main.yaml").toString(), null, options);
+                assertEquals(r.getOpenAPI().getComponents().getSchemas().get("A").get$ref(), "./empty.yaml", "[" + empty + "]");
+                assertEquals(r.getMessages(), List.of("An exception was thrown while trying to deserialize the contents of "
+                        + dir.resolve("empty.yaml").toUri().getPath() + " into a JsonNode tree"), "[" + empty + "]");
+            }
+        } finally {
+            for (String f : new String[]{"main.yaml", "empty.yaml"}) {
+                Files.deleteIfExists(dir.resolve(f));
+            }
+            Files.delete(dir);
+        }
     }
 }

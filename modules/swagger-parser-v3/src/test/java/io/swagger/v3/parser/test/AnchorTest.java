@@ -6,7 +6,6 @@ import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.parser.OpenAPIV3Parser;
 import io.swagger.v3.parser.core.models.ParseOptions;
 import io.swagger.v3.parser.core.models.SwaggerParseResult;
-import io.swagger.v3.parser.util.DeserializationUtils;
 import org.testng.annotations.Test;
 
 import java.util.Arrays;
@@ -14,6 +13,7 @@ import java.util.Arrays;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertNotNull;
 import static org.testng.Assert.assertNull;
+import static org.testng.Assert.assertTrue;
 
 public class AnchorTest {
 
@@ -81,7 +81,6 @@ public class AnchorTest {
     @Test
     public void testIssue998() throws Exception{
 
-        //DeserializationUtils.getOptions().setMaxYamlDepth(5000);
         SwaggerParseResult result = new OpenAPIV3Parser().readLocation("./issue_998.yaml",null,null);
         assertNull(result.getOpenAPI());
 
@@ -89,7 +88,6 @@ public class AnchorTest {
 
     @Test
     public void testIssue998Billion() throws Exception{
-        DeserializationUtils.getOptions().setMaxYamlReferences(100000L);
         String yaml = "a: &a [\"lol\",\"lol\",\"lol\",\"lol\",\"lol\",\"lol\",\"lol\",\"lol\",\"lol\"]\n" +
                 "b: &b [*a,*a,*a,*a,*a,*a,*a,*a,*a]\n" +
                 "c: &c [*b,*b,*b,*b,*b,*b,*b,*b,*b]\n" +
@@ -113,16 +111,23 @@ public class AnchorTest {
                 "b: &b [*a,*a]\n" +
                 "c: &c [*b,*b]";
 
-        OpenAPI result = new OpenAPIV3Parser().readContents(yaml,null,null).getOpenAPI();
-        assertEquals(Json.pretty(result), "null");
-        result = new OpenAPIV3Parser().readContents(yaml2,null,null).getOpenAPI();
-        assertEquals(Json.pretty(result), "null");
-        DeserializationUtils.getOptions().setMaxYamlReferences(10000000L);
+        // Jackson replays at most 9999 events through aliases (YAMLAnchorReplayingParser.MAX_EVENTS)
+        for (String bomb : new String[]{yaml, yaml2}) {
+            SwaggerParseResult result = new OpenAPIV3Parser().readContents(bomb, null, null);
+            assertNull(result.getOpenAPI());
+            assertEquals(result.getMessages().size(), 1, result.getMessages().toString());
+            assertTrue(result.getMessages().get(0).startsWith(
+                    "too many events to replay: 10000 exceeds the maximum allowed (9999"), result.getMessages().get(0));
+        }
+
+        // a small document with aliases is read; it is not an OpenAPI document, but the aliases are not rejected
+        SwaggerParseResult small = new OpenAPIV3Parser().readContents(yaml3, null, null);
+        assertTrue(small.getMessages().stream().noneMatch(m -> m.contains("too many events")), small.getMessages().toString());
 
     }
 
     @Test
-    public void testBillionLaughProtectionSnakeYaml() {
+    public void testAliasesInSmallDocumentAreExpanded() {
         ParseOptions opts = new ParseOptions();
         opts.setResolve(true);
         SwaggerParseResult result = new OpenAPIV3Parser().readLocation("billion_laughs_snake_yaml.yaml",null,opts);
@@ -131,14 +136,6 @@ public class AnchorTest {
         assertNotNull(result.getOpenAPI().getComponents().getSchemas().get("c1"));
         assertEquals(((Schema)result.getOpenAPI().getComponents().getSchemas().get("c1").getProperties().get("a")).getEnum().get(0), "AA1");
 
-
-        DeserializationUtils.getOptions().setMaxYamlAliasesForCollections(50);
-        DeserializationUtils.getOptions().setYamlAllowRecursiveKeys(false);
-
-        result = new OpenAPIV3Parser().readLocation("billion_laughs_snake_yaml.yaml",null,opts);
-
-        DeserializationUtils.getOptions().setMaxYamlAliasesForCollections(Integer.MAX_VALUE);
-        DeserializationUtils.getOptions().setYamlAllowRecursiveKeys(true);
 
     }
 }

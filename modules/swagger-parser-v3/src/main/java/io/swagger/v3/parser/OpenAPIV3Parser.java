@@ -2,7 +2,6 @@ package io.swagger.v3.parser;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.parser.core.extensions.SwaggerParserExtension;
 import io.swagger.v3.parser.core.models.AuthorizationValue;
@@ -41,16 +40,10 @@ public class OpenAPIV3Parser implements SwaggerParserExtension {
 
     public static final String DISABLE_OAS31_RESOLVE = "disableOas31Resolve";
     private static final Logger LOGGER = LoggerFactory.getLogger(OpenAPIV3Parser.class);
-    private static ObjectMapper JSON_MAPPER, YAML_MAPPER;
     /**
      * Encoding of the resource content with OpenAPI spec to parse.
      */
     private static String encoding = StandardCharsets.UTF_8.displayName();
-
-    static {
-        JSON_MAPPER = ObjectMapperFactory.createJson();
-        YAML_MAPPER = ObjectMapperFactory.createYaml();
-    }
 
     /**
      * Locates extensions on the current thread class loader and then, if it differs from this class classloader (as in
@@ -160,17 +153,16 @@ public class OpenAPIV3Parser implements SwaggerParserExtension {
         }
 
         try {
-            final ObjectMapper mapper = getRightMapper(swaggerAsString);
             JsonNode rootNode;
             final SwaggerParseResult deserializationUtilsResult = new SwaggerParseResult();
-            if (options != null && options.isLegacyYamlDeserialization()) {
-                rootNode = mapper.readTree(swaggerAsString);
-            } else {
-                try {
-                    rootNode = DeserializationUtils.deserializeIntoTree(swaggerAsString, location, options, deserializationUtilsResult);
-                } catch (Exception e) {
-                    rootNode = mapper.readTree(swaggerAsString);
+            try {
+                rootNode = DeserializationUtils.deserializeIntoTree(swaggerAsString, location, options, deserializationUtilsResult);
+            } catch (RuntimeException e) {
+                // deserializeIntoTree wraps JSON errors; report Jackson's own message (for example a duplicate key)
+                if (e.getCause() instanceof JacksonException) {
+                    throw (JacksonException) e.getCause();
                 }
+                throw e;
             }
 
             SwaggerParseResult result;
@@ -279,13 +271,6 @@ public class OpenAPIV3Parser implements SwaggerParserExtension {
 
     private <T> List<T> emptyListIfNull(List<T> list) {
         return Objects.isNull(list) ? new ArrayList<>() : list;
-    }
-
-    private ObjectMapper getRightMapper(String data) {
-        if (data.trim().startsWith("{")) {
-            return JSON_MAPPER;
-        }
-        return YAML_MAPPER;
     }
 
     private String readContentFromLocation(String location, List<AuthorizationValue> auth) {

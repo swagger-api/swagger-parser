@@ -1,0 +1,28 @@
+type: object
+x-colors: &colors
+  - red
+  - green
+x-base: &base
+  type: string
+  maxLength: 10
+properties:
+  color:
+    type: string
+    enum: *colors
+  answer:
+    type: string
+    enum: [yes, no, on, off]
+  name:
+    <<: *base
+    maxLength: 20
+x-values:
+  yes: yes
+  on: off
+  decimal: 012
+  octal: 0o12
+  hex: 0x1F
+  underscore: 1_000
+  sexagesimal: 1:30
+  id: 012345678901
+  tilde: ~
+  date: 2022-01-24T14:59:11+01:00

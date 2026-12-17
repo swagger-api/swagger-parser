@@ -321,6 +321,9 @@
                 <artifactId>swagger-models</artifactId>
                 <version>${swagger-core-version}</version>
             </dependency>
+            <!-- Classic SnakeYAML (YAML 1.1) is not used by the parser. It is managed only because the OpenAPI 2.0
+                 path of swagger-parser-v2-converter (io.swagger:swagger-parser 1.x, swagger-core 1.6, Jackson 2)
+                 brings it transitively. -->
             <dependency>
                 <groupId>org.yaml</groupId>
                 <artifactId>snakeyaml</artifactId>

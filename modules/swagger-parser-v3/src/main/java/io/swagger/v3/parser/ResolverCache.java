@@ -200,7 +200,7 @@ public class ResolverCache {
             if (parseOptions.isValidateExternalRefs()) {
                 result = deserializeFragment(tree, expectedType, file, "/");
             } else {
-                result = DeserializationUtils.deserialize(contents, file, expectedType, openapi31);
+                result = DeserializationUtils.deserialize(tree, file, expectedType, openapi31);
             }
             resolutionCache.put(ref, result);
             canonicalResolutionCache.put(canonicalRef, result);

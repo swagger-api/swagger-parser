@@ -42,10 +42,6 @@
             <artifactId>commons-io</artifactId>
             <version>${commons-io-version}</version>
         </dependency>
-        <dependency>
-            <groupId>org.yaml</groupId>
-            <artifactId>snakeyaml</artifactId>
-        </dependency>
         <!-- no longer transitive via swagger-core 3.x -->
         <dependency>
             <groupId>org.apache.commons</groupId>
@@ -65,6 +61,8 @@
             <groupId>tools.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
         </dependency>
+        <!-- Also brings snakeyaml-engine (YAML 1.2), which DeserializationUtils uses for LoadSettings and CoreSchema.
+             Its version comes from jackson-dataformat-yaml, so it always matches the engine Jackson is built against. -->
         <dependency>
             <groupId>tools.jackson.dataformat</groupId>
             <artifactId>jackson-dataformat-yaml</artifactId>

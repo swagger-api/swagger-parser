@@ -69,7 +69,7 @@ you get from Swagger Core (`Json.mapper()`, `Yaml.mapper()`).
    | `node.fields()` | `node.properties()` |
    | `mapper.copy()` | `mapper.rebuild()...build()` |
    | `mapper.writer(prettyPrinter)` | `mapper.writer().with(prettyPrinter)` |
-   | `DeserializationUtils.setYaml30Mapper(YAMLFactory)` and `setYaml31Mapper(YAMLFactory)` | Same methods. They now take the Jackson 3 `tools.jackson.dataformat.yaml.YAMLFactory`. |
+   | `DeserializationUtils.setYaml30Mapper(YAMLFactory)` and `setYaml31Mapper(YAMLFactory)` | Removed. See [YAML API changes](#yaml-api-changes). |
 
    `JacksonException` is unchecked. A `throws JsonProcessingException` or `throws IOException` clause for mapper calls is not needed any more.
    A `catch (IOException e)` block around mapper calls does not compile if nothing else in the block throws `IOException`.
@@ -82,15 +82,92 @@ you get from Swagger Core (`Json.mapper()`, `Yaml.mapper()`).
 **Impact:** Low
 
 Jackson 3 limits the nesting depth of a JSON document to 500. Jackson 2 allowed 1000. A deeper document is rejected.
+The same limit applies to YAML documents, with the same message. The limit comes from
+`StreamReadConstraints.defaults()`. The `maxYamlDepth` option is removed.
+
+### YAML is read as YAML 1.2
+
+**Impact:** Medium
+
+Swagger Parser 2.x read YAML with SnakeYAML (YAML 1.1). When SnakeYAML failed (for example on a duplicate key, a custom tag
+or a limit), the parser read the document again with Jackson. Jackson did not expand aliases and did not apply `<<` merge
+keys, so the same document could give a different result depending on the path that read it.
+
+Swagger Parser 3.0 has one YAML reader: Jackson 3 YAML (`YAMLAnchorReplayingFactory`, which expands aliases and `<<`
+merge keys) with the YAML 1.2 Core schema of [snakeyaml-engine](https://bitbucket.org/snakeyaml/snakeyaml-engine). Every
+path that reads YAML uses it: the root document, external references (OpenAPI 3.0 and 3.1) and `DeserializationUtils`.
+There is no fallback reader. `org.yaml:snakeyaml` is not a dependency of `swagger-parser-v3` any more.
+
+These plain (unquoted) values are read differently:
+
+| YAML | 2.x (YAML 1.1) | 3.0 (YAML 1.2) |
+|---|---|---|
+| `yes`, `no`, `on`, `off` in lower, Title or UPPER case (`yes`, `Yes`, `YES`) | `true` / `false` | the string |
+| `012` | `10` (octal) | `12` |
+| `012345678901`, `0987654321` (a leading zero and an `8` or `9`) | the string | the number `12345678901`, `987654321`: the leading zero is lost |
+| `0o12` | the string | `10` (octal) |
+| `1_000` | `1000` | the string |
+| `1:30` | `90` (base 60) | the string |
+| `on:`, `yes:` as a key | the key `"true"` (or a duplicate key error) | the key as written |
+| `010:`, `1.10:` as a key | the key `"8"`, `"1.1"` | the key as written |
+
+These are not changed: `true`/`false` (also `True`, `FALSE`), `null`/`~`/empty, hexadecimal `0x1F`, floats, aliases (expanded).
+`y`, `n` and mixed case such as `yEs` or `oN` were strings in 2.x too.
+`.inf`, `-.inf`, `.nan` and floats too large for a double (`1e400`) are read as the strings `"Infinity"`, `"-Infinity"`
+and `"NaN"`, as in 2.x. In a numeric keyword such as `maximum` they are ignored.
+
+In an external YAML file referenced from an OpenAPI 3.1 document, 2.x dropped every key with a null value (`example: ~`,
+`x-foo: ~`, `{k: ~}`), so `example: ~` counted as not set. 3.0 keeps them, as it does for a JSON file. Null items in a
+list were kept in both.
+
+Dates and timestamps are strings, kept exactly as written, on every path. In 2.x, a date in an external file of an OpenAPI 3.1 document was turned into a UTC date-time (`2022-01-24T14:59:11+01:00` became `2022-01-24T13:59:11.000+00:00`).
+
+**Migration:** quote a value that must keep its 1.1 meaning, or write the 1.2 form. For example, write `required: true` instead of `required: yes`, `0o12` instead of `012` for an octal number, and `'012345678901'` for an ID that must keep its leading zero. If your code expects the UTC form of a date from an external file of an OpenAPI 3.1 document, convert the string yourself.
+
+#### Anchors, aliases and merge keys
+
+Aliases are expanded on every path. Merge keys (`<<`) work in fewer forms than in 2.x:
+
+| YAML | 2.x | 3.0 |
+|---|---|---|
+| `<<: *base` as the first key, own keys after it | merged, own keys win | the same |
+| own key **before** `<<: *base` (`y: 3` then `<<: *base`) | the own key wins | the merged value wins |
+| `<<: [*a, *b]` (a list of mappings) | merged, earlier mappings win | error: `found field '<<' but value isn't a map` |
+| `'<<': {...}` (quoted) | an ordinary key `<<` | merged like an unquoted `<<` |
+
+A document can replay at most 9999 parser events through aliases (`YAMLAnchorReplayingParser.MAX_EVENTS`, a constant
+of Jackson). This limit protects against alias bombs, but it also rejects a valid document that reuses a large
+anchored block (each key and value is at least one event; an anchored schema with 2000 properties like
+`{type: string, description: d}` is rejected). The limit cannot be changed.
+
+**Migration:** write `<<` as the first key of the mapping, and use a single mapping as its value. Do not anchor large
+blocks; use `$ref` instead.
+
+### YAML API changes
+
+**Impact:** Low
+
+| 2.x | 3.0 |
+|---|---|
+| `DeserializationUtils.buildLoaderOptions()` (SnakeYAML `LoaderOptions`) | Removed. Use `DeserializationUtils.buildLoadSettings()` (snakeyaml-engine `LoadSettings`). |
+| `DeserializationUtils.buildSnakeYaml(BaseConstructor)` | Removed. Use `DeserializationUtils.readYamlTree(String)`. |
+| `DeserializationUtils.CustomResolver` | Removed. YAML 1.2 does not resolve timestamps. |
+| `ParseOptions.isLegacyYamlDeserialization()`, `setLegacyYamlDeserialization(boolean)` | Removed. YAML has one reader, so a document gives the same result on every path. |
+| `DeserializationUtils.setYaml30Mapper(YAMLFactory)`, `setYaml31Mapper(YAMLFactory)`, `getYaml30Mapper()`, `getYaml31Mapper()` | Removed. The parser does not use these mappers to read YAML. Remove the calls; set the YAML size limit with `DeserializationUtils.getOptions().setMaxYamlCodePoints(...)`. |
+| `DeserializationUtils.Options` getters and setters for `yamlCycleCheck` | Removed. A document with a cycle is always rejected. |
+| `DeserializationUtils.Options` getters and setters for `maxYamlDepth`, `maxYamlReferences`, `maxYamlAliasesForCollections`, `validateYamlInput`, `yamlAllowRecursiveKeys` | Removed. Jackson sets these limits: the nesting depth (500, `StreamReadConstraints`) and 9999 replayed events for aliases. |
+| System properties `maxYamlDepth`, `maxYamlReferences`, `maxYamlAliasesForCollections`, `validateYamlInput`, `yamlCycleCheck`, `yamlAllowRecursiveKeys` | Ignored, without a warning. Remove them from your JVM options. |
+| YAML errors from `DeserializationUtils.readYamlTree` | `io.swagger.v3.parser.util.YamlParseException`, with the Jackson exception as the cause |
+
+`maxYamlCodePoints` (`DeserializationUtils.getOptions().setMaxYamlCodePoints(...)` or the system property, default 3 MB) works as before. It now applies to OpenAPI 3.1 external references too.
 
 ### Dependencies that are no longer transitive
 
 **Impact:** Medium
 
-Swagger Core 3.0 does not bring these libraries any more. `swagger-parser-v3` now declares
-`commons-lang3` and `slf4j-api` itself. If your code uses `commons-lang3` or the classic `org.yaml:snakeyaml`
-and it did not declare them, add them to your build. Jackson 3 YAML uses `snakeyaml-engine`.
-See the Swagger Core guide.
+Swagger Core 3.0 does not bring these libraries anymore. `swagger-parser-v3` now declares
+`commons-lang3` and `slf4j-api` itself. If your code uses `commons-lang3` or the classic `org.yaml:snakeyaml` and it did not declare them, add them to your build. Jackson 3 YAML uses `snakeyaml-engine`.
+`org.yaml:snakeyaml` still comes with `swagger-parser-v2-converter`, for its OpenAPI 2.0 path. See the Swagger Core guide.
 
 ### JMockit is removed from the build
 
@@ -104,7 +181,12 @@ The tests use Mockito 5. Projects that copy the test setup of this project must 
 
 Swagger Parser keeps the Jackson 2 text for a duplicate key in JSON: ``Duplicate field 'x' in `location` ``.
 Jackson 3 reports `Duplicate Object property "x"`, and the parser changes it back to the old text.
-The message for a duplicate key in YAML is not changed.
+The message for a duplicate key in YAML is not changed: `Duplicate field x`, and the last value is used. A key that overrides a merged key (`<<: *base` followed by a key that `base` also has) is reported as a duplicate too; the override still works.
+
+### YAML problems and messages
+
+An unsupported tag (`!custom`) is ignored, and only the first document of a stream is read, both without a message.
+Invalid YAML, a cycle or a document over a limit stops the parse with one error message from Jackson, for example `invalid alias: a` for a cycle.
 
 ### Text of non-string values
 
