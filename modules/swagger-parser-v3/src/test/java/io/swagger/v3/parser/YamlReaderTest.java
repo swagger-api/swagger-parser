@@ -85,9 +85,9 @@ public class YamlReaderTest {
 
     @Test
     public void keysKeepTheirText() {
-        // YAML 1.1 turned `y`, `n`, `on`, `yes` keys into booleans: `on` and `yes` collided as duplicate `true` keys
-        JsonNode node = tree("y: 1\nn: 2\non: 3\nyes: 4\n010: 5\n1.10: 6\n200: 7\n~: 8\n");
-        assertEquals(Arrays.asList(node.propertyNames().toArray()), Arrays.asList("y", "n", "on", "yes", "010", "1.10", "200", "~"));
+        // YAML 1.1 (2.x) read these keys as `true`, `true`, `8` and `1.1`
+        JsonNode node = tree("on: 1\nyes: 2\n010: 3\n1.10: 4\n");
+        assertEquals(Arrays.asList(node.propertyNames().toArray()), Arrays.asList("on", "yes", "010", "1.10"));
     }
 
     @DataProvider

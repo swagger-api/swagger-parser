@@ -102,29 +102,37 @@ These plain (unquoted) values are read differently:
 
 | YAML | 2.x (YAML 1.1) | 3.0 (YAML 1.2) |
 |---|---|---|
-| `yes`, `no`, `on`, `off` (any case), `y`, `n` | `true` / `false` | the string |
+| `yes`, `no`, `on`, `off` in lower, Title or UPPER case (`yes`, `Yes`, `YES`) | `true` / `false` | the string |
 | `012` | `10` (octal) | `12` |
 | `012345678901`, `0987654321` (a leading zero and an `8` or `9`) | the string | the number `12345678901`, `987654321`: the leading zero is lost |
 | `0o12` | the string | `10` (octal) |
 | `1_000` | `1000` | the string |
 | `1:30` | `90` (base 60) | the string |
-| `y:`, `on:`, `yes:` as a key | the key `"true"` (or a duplicate key error) | the key as written |
+| `on:`, `yes:` as a key | the key `"true"` (or a duplicate key error) | the key as written |
 | `010:`, `1.10:` as a key | the key `"8"`, `"1.1"` | the key as written |
 
+In 2.x, an external file referenced from an OpenAPI 3.0 document without a fragment (`$ref: './pet.yaml'`) was read by
+Jackson 2 by default, not by SnakeYAML. There, `1:30` and keys were already kept as written; the other rows apply.
+
 These are not changed: `true`/`false` (also `True`, `FALSE`), `null`/`~`/empty, hexadecimal `0x1F`, floats, aliases (expanded).
+`y`, `n` and mixed case such as `yEs` or `oN` were strings in 2.x too.
 `.inf`, `-.inf`, `.nan` and floats too large for a double (`1e400`) are read as the strings `"Infinity"`, `"-Infinity"`
 and `"NaN"`, as in 2.x. In a numeric keyword such as `maximum` they are ignored.
+
+In an external YAML file referenced from an OpenAPI 3.1 document, 2.x dropped every key with a null value (`example: ~`,
+`x-foo: ~`, `{k: ~}`), so `example: ~` counted as not set. 3.0 keeps them, as it does for a JSON file. Null items in a
+list were kept in both.
 
 Values with a leading zero are often IDs, for example AWS account IDs and phone numbers in examples. YAML 1.1 read
 them as strings, because a number with a leading zero was octal and `8` and `9` are not octal digits. YAML 1.2 reads
 them as decimal numbers.
 
 Dates and timestamps (`2022-01-24`, `2022-01-24T14:59:11+01:00`) are strings, kept exactly as written, on every path.
-In 2.x, an OpenAPI 3.1 document parsed with `resolve` or `resolveFully` turned them into UTC date-times, so an example
-value `2022-01-24T14:59:11+01:00` became `2022-01-24T13:59:11.000+00:00` and `1970-01-01` became
-`1970-01-01T00:00:00.000+00:00`. Without `resolve`, and for OpenAPI 3.0, 2.x kept them as written too.
+In 2.x, a date in an external file referenced from an OpenAPI 3.1 document, parsed with `resolve` or `resolveFully`, was
+turned into a UTC date-time: an example value `2022-01-24T14:59:11+01:00` became `2022-01-24T13:59:11.000+00:00` and
+`1970-01-01` became `1970-01-01T00:00:00.000+00:00`. Dates in the root document, and in OpenAPI 3.0, were kept as written.
 
-**Migration:** quote a value that must keep its 1.1 meaning, or write the 1.2 form. For example, write `required: true` instead of `required: yes`, `0o12` instead of `012` for an octal number, and `'012345678901'` for an ID that must keep its leading zero. If your code expects the UTC form of a date in an OpenAPI 3.1 example, convert the string yourself.
+**Migration:** quote a value that must keep its 1.1 meaning, or write the 1.2 form. For example, write `required: true` instead of `required: yes`, `0o12` instead of `012` for an octal number, and `'012345678901'` for an ID that must keep its leading zero. If your code expects the UTC form of a date from an external file of an OpenAPI 3.1 document, convert the string yourself.
 
 #### Anchors, aliases and merge keys
 
