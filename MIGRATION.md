@@ -111,9 +111,6 @@ These plain (unquoted) values are read differently:
 | `on:`, `yes:` as a key | the key `"true"` (or a duplicate key error) | the key as written |
 | `010:`, `1.10:` as a key | the key `"8"`, `"1.1"` | the key as written |
 
-In 2.x, an external file referenced from an OpenAPI 3.0 document without a fragment (`$ref: './pet.yaml'`) was read by
-Jackson 2 by default, not by SnakeYAML. There, `1:30` and keys were already kept as written; the other rows apply.
-
 These are not changed: `true`/`false` (also `True`, `FALSE`), `null`/`~`/empty, hexadecimal `0x1F`, floats, aliases (expanded).
 `y`, `n` and mixed case such as `yEs` or `oN` were strings in 2.x too.
 `.inf`, `-.inf`, `.nan` and floats too large for a double (`1e400`) are read as the strings `"Infinity"`, `"-Infinity"`
@@ -123,14 +120,7 @@ In an external YAML file referenced from an OpenAPI 3.1 document, 2.x dropped ev
 `x-foo: ~`, `{k: ~}`), so `example: ~` counted as not set. 3.0 keeps them, as it does for a JSON file. Null items in a
 list were kept in both.
 
-Values with a leading zero are often IDs, for example AWS account IDs and phone numbers in examples. YAML 1.1 read
-them as strings, because a number with a leading zero was octal and `8` and `9` are not octal digits. YAML 1.2 reads
-them as decimal numbers.
-
-Dates and timestamps (`2022-01-24`, `2022-01-24T14:59:11+01:00`) are strings, kept exactly as written, on every path.
-In 2.x, a date in an external file referenced from an OpenAPI 3.1 document, parsed with `resolve` or `resolveFully`, was
-turned into a UTC date-time: an example value `2022-01-24T14:59:11+01:00` became `2022-01-24T13:59:11.000+00:00` and
-`1970-01-01` became `1970-01-01T00:00:00.000+00:00`. Dates in the root document, and in OpenAPI 3.0, were kept as written.
+Dates and timestamps are strings, kept exactly as written, on every path. In 2.x, a date in an external file of an OpenAPI 3.1 document was turned into a UTC date-time (`2022-01-24T14:59:11+01:00` became `2022-01-24T13:59:11.000+00:00`).
 
 **Migration:** quote a value that must keep its 1.1 meaning, or write the 1.2 form. For example, write `required: true` instead of `required: yes`, `0o12` instead of `012` for an octal number, and `'012345678901'` for an ID that must keep its leading zero. If your code expects the UTC form of a date from an external file of an OpenAPI 3.1 document, convert the string yourself.
 
@@ -175,8 +165,9 @@ blocks; use `$ref` instead.
 
 **Impact:** Medium
 
-Swagger Core 3.0 does not bring these libraries anymore. `swagger-parser-v3` now declares `commons-lang3` and `slf4j-api` itself. If your code uses `commons-lang3` or the classic `org.yaml:snakeyaml` and it did not declare them, add them to your build. `swagger-parser-v3` reads YAML with `org.snakeyaml:snakeyaml-engine`.
-`org.yaml:snakeyaml` still comes with `swagger-parser-v2-converter` (and `swagger-parser`), because the OpenAPI 2.0 library it uses (`io.swagger:swagger-parser` 1.x) needs it. See the Swagger Core guide.
+Swagger Core 3.0 does not bring these libraries anymore. `swagger-parser-v3` now declares
+`commons-lang3` and `slf4j-api` itself. If your code uses `commons-lang3` or the classic `org.yaml:snakeyaml` and it did not declare them, add them to your build. Jackson 3 YAML uses `snakeyaml-engine`.
+`org.yaml:snakeyaml` still comes with `swagger-parser-v2-converter`, for its OpenAPI 2.0 path. See the Swagger Core guide.
 
 ### JMockit is removed from the build
 
@@ -190,20 +181,12 @@ The tests use Mockito 5. Projects that copy the test setup of this project must 
 
 Swagger Parser keeps the Jackson 2 text for a duplicate key in JSON: ``Duplicate field 'x' in `location` ``.
 Jackson 3 reports `Duplicate Object property "x"`, and the parser changes it back to the old text.
-The message for a duplicate key in YAML is not changed: `Duplicate field x`. The last value is used. As in 2.x, only
-the first duplicate key of a document is reported. A key that overrides a merged key (`<<: *base` followed by a key
-that `base` also has) is reported as a duplicate too, and the override still works.
+The message for a duplicate key in YAML is not changed: `Duplicate field x`, and the last value is used. A key that overrides a merged key (`<<: *base` followed by a key that `base` also has) is reported as a duplicate too; the override still works.
 
 ### YAML problems and messages
 
-The YAML reader reports a duplicate key as a message and goes on (see above). These are accepted without a message:
-an unsupported tag (for example `!custom`; the tag is ignored and the value is read as plain data) and more than one
-document in the stream (only the first is read). In 2.x these problems sent the document to the fallback reader.
-
-Invalid YAML, a cycle and a document over a limit stop the parse with one error message. The message text comes from
-Jackson, for example `invalid alias: a` for a cycle and
-``too many events to replay: 10000 exceeds the maximum allowed (9999, from `YAMLAnchorReplayingParser.MAX_EVENTS`)``
-for an alias bomb.
+An unsupported tag (`!custom`) is ignored, and only the first document of a stream is read, both without a message.
+Invalid YAML, a cycle or a document over a limit stops the parse with one error message from Jackson, for example `invalid alias: a` for a cycle.
 
 ### Text of non-string values
 

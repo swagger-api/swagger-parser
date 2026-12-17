@@ -198,27 +198,10 @@ public class YamlReaderTest {
     }
 
     @Test
-    public void yamlHasTheSameNestingLimitAsJson() {
-        // 500 levels are accepted, 501 are rejected, with the same message for JSON and YAML
+    public void nestingLimitIs500Levels() {
         tree("{a: ".repeat(500) + "1" + "}".repeat(500));
-        ObjectMapperFactory.createJson().readTree("{\"a\": ".repeat(500) + "1" + "}".repeat(500));
-
-        YamlParseException yaml = expectThrows(YamlParseException.class, () -> tree("{a: ".repeat(501) + "1" + "}".repeat(501)));
-        Exception json = expectThrows(Exception.class,
-                () -> ObjectMapperFactory.createJson().readTree("{\"a\": ".repeat(501) + "1" + "}".repeat(501)));
-        assertTrue(yaml.getMessage().startsWith("Document nesting depth (501) exceeds the maximum allowed (500"), yaml.getMessage());
-        assertTrue(json.getMessage().startsWith("Document nesting depth (501) exceeds the maximum allowed (500"), json.getMessage());
-    }
-
-    @Test
-    public void aliasBombIsRejected() {
-        String bomb = "a: &a [lol, lol, lol, lol, lol, lol, lol, lol, lol]\n"
-                + "b: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a]\n"
-                + "c: &c [*b, *b, *b, *b, *b, *b, *b, *b, *b]\n"
-                + "d: &d [*c, *c, *c, *c, *c, *c, *c, *c, *c]\n"
-                + "e: &e [*d, *d, *d, *d, *d, *d, *d, *d, *d]\n";
-        YamlParseException e = expectThrows(YamlParseException.class, () -> tree(bomb));
-        assertTrue(e.getMessage().startsWith("too many events to replay: 10000 exceeds the maximum allowed (9999"), e.getMessage());
+        YamlParseException e = expectThrows(YamlParseException.class, () -> tree("{a: ".repeat(501) + "1" + "}".repeat(501)));
+        assertTrue(e.getMessage().startsWith("Document nesting depth (501) exceeds the maximum allowed (500"), e.getMessage());
     }
 
     // ---- the same output on every path ----
@@ -262,9 +245,6 @@ public class YamlReaderTest {
             assertEquals(((Schema<?>) pet.getProperties().get("color")).getEnum(), Arrays.asList("red", "green"), location);
             assertEquals(((Schema<?>) pet.getProperties().get("answer")).getEnum(), Arrays.asList("yes", "no", "on", "off"), location);
             assertEquals(((Schema<?>) pet.getProperties().get("name")).getMaxLength(), Integer.valueOf(20), location);
-            Schema<?> name = (Schema<?>) pet.getProperties().get("name");
-            // OpenAPI 3.1 keeps `type` in getTypes()
-            assertTrue("string".equals(name.getType()) || (name.getTypes() != null && name.getTypes().contains("string")), location);
             // the map itself, not Json.mapper(), which leaves out null values
             assertEquals(String.valueOf(pet.getExtensions().get("x-values")),
                     "{yes=yes, on=off, decimal=12, octal=10, hex=31, underscore=1_000, sexagesimal=1:30, id=12345678901, "

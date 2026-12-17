@@ -127,7 +127,7 @@ public class AnchorTest {
     }
 
     @Test
-    public void testBillionLaughProtectionSnakeYaml() {
+    public void testAliasesInSmallDocumentAreExpanded() {
         ParseOptions opts = new ParseOptions();
         opts.setResolve(true);
         SwaggerParseResult result = new OpenAPIV3Parser().readLocation("billion_laughs_snake_yaml.yaml",null,opts);

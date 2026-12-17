@@ -7,10 +7,6 @@ package io.swagger.v3.parser.util;
  */
 public class YamlParseException extends RuntimeException {
 
-    public YamlParseException(String message) {
-        super(message);
-    }
-
     public YamlParseException(String message, Throwable cause) {
         super(message, cause);
     }
