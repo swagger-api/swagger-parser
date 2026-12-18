@@ -87,6 +87,8 @@ public class RemoteUrl {
         return connection -> {
             connection.setConnectTimeout(CONNECTION_TIMEOUT);
             connection.setReadTimeout(READ_TIMEOUT);
+            HttpURLConnection httpConn = (HttpURLConnection) connection;
+            httpConn.setInstanceFollowRedirects(false);
         };
     }
 
