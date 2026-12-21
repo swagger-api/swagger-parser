@@ -101,6 +101,7 @@ public class V2ConverterTest {
     private static final String ISSUE_1767_YAML = "issue-1767.yaml";
     private static final String ISSUE_1796_YAML = "issue-1796.yaml";
     private static final String ISSUE_2269_YAML = "issue-2269.yaml";
+    private static final String ISSUE_2051_JSON = "issue-2051.json";
 
     private static final String API_BATCH_PATH = "/api/batch/";
     private static final String PETS_PATH = "/pets";
@@ -1000,6 +1001,24 @@ public class V2ConverterTest {
         // This should not throw an NPE:
         final OpenAPI openAPI = read("I/do/not/exist/on/the/file/system/I/really/do/not.yaml", null, options, Arrays.asList(new SwaggerConverter()));
         Assert.assertNull(openAPI);
+    }
+
+
+    @Test(description = "Issue 2051: non-numeric enum value on an integer parameter should not throw NumberFormatException")
+    public void testIssue2051() throws Exception {
+        final OpenAPI oas = getConvertedOpenAPIFromJsonFile(ISSUE_2051_JSON);
+        assertNotNull(oas);
+        Parameter parameter = oas.getPaths().get("/search").getGet().getParameters().get(1);
+        assertNotNull(parameter);
+        assertEquals("string", parameter.getSchema().getType());
+        assertNotNull(parameter.getSchema().getEnum());
+        assertTrue(parameter.getSchema().getEnum().contains("post"));
+
+        Schema typeSchema = oas.getComponents().getSchemas().get("type");
+        assertNotNull(typeSchema);
+        assertEquals("string", typeSchema.getType());
+        assertNotNull(typeSchema.getEnum());
+        assertTrue(typeSchema.getEnum().contains("post"));
     }
 
 }

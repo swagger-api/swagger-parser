@@ -899,6 +899,49 @@ public class SwaggerConverter implements SwaggerParserExtension {
         return content;
     }
 
+    private static boolean hasUnparseableNumericEnum(String type, List<String> enumValues) {
+        if (enumValues == null) {
+            return false;
+        }
+        if (SchemaTypeUtil.INTEGER_TYPE.equals(type)) {
+            for (String e : enumValues) {
+                try {
+                    Integer.parseInt(e);
+                } catch (NumberFormatException ex) {
+                    return true;
+                }
+            }
+        } else if (SchemaTypeUtil.NUMBER_TYPE.equals(type)) {
+            for (String e : enumValues) {
+                try {
+                    new BigDecimal(e);
+                } catch (NumberFormatException ex) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private Schema convertModelWithEnumFallback(io.swagger.models.Model v2Model) {
+        if (v2Model instanceof ModelImpl) {
+            ModelImpl model = (ModelImpl) v2Model;
+            if (hasUnparseableNumericEnum(model.getType(), model.getEnum())) {
+                String originalType = model.getType();
+                String originalFormat = model.getFormat();
+                model.setType(SchemaTypeUtil.STRING_TYPE);
+                model.setFormat(null);
+                try {
+                    return Json.mapper().convertValue(v2Model, Schema.class);
+                } finally {
+                    model.setType(originalType);
+                    model.setFormat(originalFormat);
+                }
+            }
+        }
+        return Json.mapper().convertValue(v2Model, Schema.class);
+    }
+
     private Schema convertFileSchema(Schema schema) {
         if ("file".equals(schema.getType())) {
             schema.setType("string");
@@ -1120,9 +1163,15 @@ public class SwaggerConverter implements SwaggerParserExtension {
 
                 schema = a;
             } else {
-                schema = SchemaTypeUtil.createSchema(sp.getType(), sp.getFormat());
-                schema.setType(sp.getType());
-                schema.setFormat(sp.getFormat());
+                String schemaType = sp.getType();
+                String schemaFormat = sp.getFormat();
+                if (hasUnparseableNumericEnum(schemaType, sp.getEnum())) {
+                    schemaType = SchemaTypeUtil.STRING_TYPE;
+                    schemaFormat = null;
+                }
+                schema = SchemaTypeUtil.createSchema(schemaType, schemaFormat);
+                schema.setType(schemaType);
+                schema.setFormat(schemaFormat);
 
                 schema.setMaximum(sp.getMaximum());
                 schema.setExclusiveMaximum(sp.isExclusiveMaximum());
@@ -1137,8 +1186,10 @@ public class SwaggerConverter implements SwaggerParserExtension {
             }
 
             if (sp.getEnum() != null) {
+                String enumType = hasUnparseableNumericEnum(sp.getType(), sp.getEnum()) ?
+                        SchemaTypeUtil.STRING_TYPE : sp.getType();
                 for (String e : sp.getEnum()) {
-                    switch (sp.getType() == null ? SchemaTypeUtil.OBJECT_TYPE : sp.getType()) {
+                    switch (enumType == null ? SchemaTypeUtil.OBJECT_TYPE : enumType) {
                         case SchemaTypeUtil.INTEGER_TYPE:
                             schema.addEnumItemObject(Integer.parseInt(e));
                             break;
@@ -1225,7 +1276,7 @@ public class SwaggerConverter implements SwaggerParserExtension {
             if (v2Model instanceof ModelImpl && ("file".equals(((ModelImpl)v2Model).getType()))) {
                 result = Json.mapper().convertValue(v2Model, FileSchema.class);
             } else {
-                result = Json.mapper().convertValue(v2Model, Schema.class);
+                result = convertModelWithEnumFallback(v2Model);
             }
             addProperties(v2Model, result);
 
