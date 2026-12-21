@@ -1,0 +1,6306 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "version": "",
+    "title": "com.facebook.graph.wadl.xml",
+    "description": "",
+    "license": {
+      "name": "MIT",
+      "url": "http://github.com/gruntjs/grunt/blob/master/LICENSE-MIT"
+    }
+  },
+  "host": "graph.facebook.com",
+  "basePath": "/",
+  "securityDefinitions": {},
+  "schemes": [
+    "https"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/search": {
+      "get": {
+        "description": "Search over all public objects in the social graph",
+        "operationId": "GETsearch",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "default": "apigee",
+            "type": "string",
+            "description": "The search string"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "enum": [
+              "post",
+              "user",
+              "page",
+              "event",
+              "group",
+              "checkin"
+            ],
+            "default": "post",
+            "type": "integer",
+            "description": "Supports these types of objects: All public posts (post), people (user), pages (page), events\n                            (event), groups (group), check-ins (checkin)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{album}": {
+      "get": {
+        "description": "A photo album",
+        "operationId": "GETgetalbum",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "album",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "99394368305",
+            "type": "string",
+            "description": "Represents the ID of the album object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{album}/photos": {
+      "get": {
+        "description": "The photos contained in this album",
+        "operationId": "GETgetalbumphotos",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "album",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "99394368305",
+            "type": "string",
+            "description": "Represents the ID of the album object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Adds a photo to the album",
+        "operationId": "POSTpostalbumphotos",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Photo description"
+          },
+          {
+            "name": "album",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "99394368305",
+            "type": "string",
+            "description": "Represents the ID of the album object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{album}/likes": {
+      "get": {
+        "description": "The likes made on this album",
+        "operationId": "GETgetalbumlikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "album",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "99394368305",
+            "type": "string",
+            "description": "Represents the ID of the album object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Likes the album",
+        "operationId": "POSTpostalbumlikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "album",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "99394368305",
+            "type": "string",
+            "description": "Represents the ID of the album object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "Unlikes the album",
+        "operationId": "DELETEdeletealbumlikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "album",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "99394368305",
+            "type": "string",
+            "description": "Represents the ID of the album object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/{album}/comments": {
+      "get": {
+        "description": "The comments made on this album",
+        "operationId": "GETgetalbumcomments",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "album",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "99394368305",
+            "type": "string",
+            "description": "Represents the ID of the album object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Posts a comment on the album",
+        "operationId": "POSTpostalbumcomments",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Comment text"
+          },
+          {
+            "name": "album",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "99394368305",
+            "type": "string",
+            "description": "Represents the ID of the album object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{album}/picture": {
+      "get": {
+        "description": "The album's cover photo; the first picture uploaded to an album becomes the cover photo for the album.",
+        "operationId": "GETgetalbumpicture",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "enum": [
+              "post",
+              "user",
+              "page",
+              "event",
+              "group",
+              "checkin"
+            ],
+            "default": "small",
+            "type": "integer",
+            "description": "One of square (50x50), small (50 pixels wide, variable height), and large (about 200 pixels wide,\n                            variable height)"
+          },
+          {
+            "name": "album",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "99394368305",
+            "type": "string",
+            "description": "Represents the ID of the album object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{application}": {
+      "get": {
+        "description": "An application's profile",
+        "operationId": "GETgetapplication",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{application}/accounts": {
+      "get": {
+        "description": "Test User accounts associated with the application.",
+        "operationId": "GETgetapplicationaccounts",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{application}/accounts/test-users": {
+      "post": {
+        "description": "Creates a test account for the application",
+        "operationId": "POSTpostapplicationaccounts",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "installed",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "boolean",
+            "description": "Install app for the test user upon creation"
+          },
+          {
+            "name": "permissions",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "List of extended permissions app granted for the new test user if installed is true"
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "A name for the test user. The specified name will also be used in the email address assigned to the test user."
+          },
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{application}/albums": {
+      "get": {
+        "description": "The photo albums this application has created.",
+        "operationId": "GETgetapplicationalbums",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{application}/feed": {
+      "get": {
+        "description": "The application's wall.",
+        "operationId": "GETgetapplicationfeed",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Posts a status message on the application's profile page",
+        "operationId": "POSTpostapplicationfeedstatus",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Status Message content"
+          },
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{application}/insights": {
+      "get": {
+        "description": "Usage metrics for this application",
+        "operationId": "GETgetapplicationinsights",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{application}/links": {
+      "get": {
+        "description": "The application's posted links.",
+        "operationId": "GETgetapplicationlinks",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Posts a link on the application's profile page",
+        "operationId": "POSTpostapplicationlinks",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "link",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Link URL"
+          },
+          {
+            "name": "message",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Link message"
+          },
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{application}/picture": {
+      "get": {
+        "description": "The application's logo",
+        "operationId": "GETgetapplicationpicture",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "enum": [
+              "post",
+              "user",
+              "page",
+              "event",
+              "group",
+              "checkin"
+            ],
+            "default": "small",
+            "type": "integer",
+            "description": "One of square (50x50), small (50 pixels wide, variable height), and large (about 200 pixels wide,\n                            variable height)"
+          },
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{application}/posts": {
+      "get": {
+        "description": "The application's own posts.",
+        "operationId": "GETgetapplicationposts",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{application}/reviews": {
+      "get": {
+        "description": "Reviews of this application",
+        "operationId": "GETgetapplicationreviews",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{application}/staticresources": {
+      "get": {
+        "description": "Usage stats about the canvas application's static resources, such as javascript and CSS, and which ones are being flushed to browsers early.",
+        "operationId": "GETgetapplicationstaticresources",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{application}/statuses": {
+      "get": {
+        "description": "The application's status updates",
+        "operationId": "GETgetapplicationstatuses",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Posts a status message on the application's profile page",
+        "operationId": "POSTpostapplicationstatuses",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Status Message content"
+          },
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{application}/subscriptions": {
+      "get": {
+        "description": "All of the subscriptions this application has for real-time notifications.",
+        "operationId": "GETgetapplicationsubscriptions",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Adds a real-time notification subscription for this application.",
+        "operationId": "POSTpostapplicationsubscriptions",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "object",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "object",
+            "description": "Object to monitor - `user`, `permissions`, or `page`."
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "List of properties for the `object` to monitor."
+          },
+          {
+            "name": "callback_url",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "A callback URL to which Facebook will post subscription updates."
+          },
+          {
+            "name": "verify_token",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Token sent in the verification request."
+          },
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "Deletes a real-time notification subscription for this application.",
+        "operationId": "DELETEdeleteapplicationsubscriptions",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "object",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "object",
+            "description": "Object to monitor - `user`, `permissions`, or `page`. If no object is specified all subscriptions are deleted."
+          },
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/{application}/tagged": {
+      "get": {
+        "description": "The photos, videos, and posts in which this application has been tagged.",
+        "operationId": "GETgetapplicationtagged",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{application}/translations": {
+      "get": {
+        "description": "The translated strings for this application.",
+        "operationId": "GETgetapplicationtranslations",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Uploads translated strings for this application.",
+        "operationId": "POSTpostapplicationtranslations",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "native_strings",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "A JSON-encoded array of strings to translate. Each element of the string array is an object, with text storing the actual string, description storing the description of the text."
+          },
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "Deletes a translation string for this application.",
+        "operationId": "DELETEdeleteapplicationtranslations",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "native_hashes",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "An array of native hashes. The native hash is a unique identifier of the native string and a description and is generated by the Translations application."
+          },
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/{application}/scores": {
+      "get": {
+        "description": "Scores for the user and their friends.",
+        "operationId": "GETgetapplicationscores",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "Deletes all the scores for the application.",
+        "operationId": "DELETEdeleteapplicationscores",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/{application}/achievements": {
+      "post": {
+        "description": "Registers an achievement for the application",
+        "operationId": "POSTpostapplicationachievements",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "achievement",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Unique URL to the achievement."
+          },
+          {
+            "name": "display_order",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "integer",
+            "format": "int64",
+            "description": "Order of this achievement as it shows up in the achievement stories UI (low to high). For example a display order of 100 will be displayed in the UI before 200. We use this value to surface achievements according to the order the developer has specified. Please make sure this value is unique and increments in the correct order for your achievements."
+          },
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "Unregisters an achievement for the application",
+        "operationId": "DELETEdeleteapplicationachievements",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "achievement",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Unique URL to the achievement."
+          },
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2439131959",
+            "type": "string",
+            "description": "Represents the ID of the application object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/{checkin}": {
+      "get": {
+        "description": "Represents a single visit by a user to a location",
+        "operationId": "GETgetcheckin",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "checkin",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Represents the ID of the checkin object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{checkin}/comments": {
+      "get": {
+        "description": "All of the comments on this checkin.",
+        "operationId": "GETgetcheckincomments",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "checkin",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Represents the ID of the checkin object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Posts a comment to this checkin.",
+        "operationId": "POSTpostcheckincomments",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Comment text"
+          },
+          {
+            "name": "checkin",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Represents the ID of the checkin object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{checkin}/likes": {
+      "get": {
+        "description": "Users who like this checkin.",
+        "operationId": "GETgetcheckinlikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "checkin",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Represents the ID of the checkin object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Likes this checkin.",
+        "operationId": "POSTpostcheckinlikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "checkin",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Represents the ID of the checkin object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "Unlikes this checkin.",
+        "operationId": "DELETEdeletecheckinlikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "checkin",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Represents the ID of the checkin object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/{comment}": {
+      "get": {
+        "description": "Returns a comment",
+        "operationId": "GETgetcomment",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "comment",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "19292868552_475058873552_14173716",
+            "type": "string",
+            "description": "Represents the ID of the comment object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "Deletes a comment",
+        "operationId": "DELETEdeletecomment",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "comment",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "19292868552_475058873552_14173716",
+            "type": "string",
+            "description": "Represents the ID of the comment object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/{comment}/likes": {
+      "get": {
+        "description": "All the likes on this comment",
+        "operationId": "GETgetcommentlikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "comment",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "19292868552_475058873552_14173716",
+            "type": "string",
+            "description": "Represents the ID of the comment object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Likes the comment",
+        "operationId": "POSTpostcommentlikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "comment",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "19292868552_475058873552_14173716",
+            "type": "string",
+            "description": "Represents the ID of the comment object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "Unlikes the comment",
+        "operationId": "DELETEdeletecommentlikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "comment",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "19292868552_475058873552_14173716",
+            "type": "string",
+            "description": "Represents the ID of the comment object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/{event}": {
+      "get": {
+        "description": "Specifies information about an event, including the location, event name, and which invitees plan to attend.",
+        "operationId": "GETgetevent",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "event",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "331218348435",
+            "type": "string",
+            "description": "Represents the ID of the event object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{event}/feed": {
+      "get": {
+        "description": "This event's wall",
+        "operationId": "GETgeteventfeed",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "event",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "331218348435",
+            "type": "string",
+            "description": "Represents the ID of the event object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Posts a status message on this event's wall",
+        "operationId": "POSTposteventfeedstatus",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Status Message content"
+          },
+          {
+            "name": "event",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "331218348435",
+            "type": "string",
+            "description": "Represents the ID of the event object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{event}/noreply": {
+      "get": {
+        "description": "All of the users who have been not yet responded to their invitation to this event",
+        "operationId": "GETgeteventnoreply",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "event",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "331218348435",
+            "type": "string",
+            "description": "Represents the ID of the event object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{event}/maybe": {
+      "get": {
+        "description": "All of the users who have been responded \"Maybe\" to their invitation to this event",
+        "operationId": "GETgeteventmaybe",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "event",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "331218348435",
+            "type": "string",
+            "description": "Represents the ID of the event object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "RSVPs the user as a 'maybe' for the event",
+        "operationId": "POSTposteventmaybe",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "event",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "331218348435",
+            "type": "string",
+            "description": "Represents the ID of the event object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{event}/invited": {
+      "get": {
+        "description": "All of the users who have been invited to this event",
+        "operationId": "GETgeteventinvited",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "event",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "331218348435",
+            "type": "string",
+            "description": "Represents the ID of the event object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{event}/attending": {
+      "get": {
+        "description": "All of the users who are attending this event",
+        "operationId": "GETgeteventattending",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "event",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "331218348435",
+            "type": "string",
+            "description": "Represents the ID of the event object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "RSVPs the user as 'attending' for the event",
+        "operationId": "POSTposteventattending",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "event",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "331218348435",
+            "type": "string",
+            "description": "Represents the ID of the event object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{event}/declined": {
+      "get": {
+        "description": "All of the users who declined their invitation to this event",
+        "operationId": "GETgeteventdeclined",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "event",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "331218348435",
+            "type": "string",
+            "description": "Represents the ID of the event object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "RSVPs the user as 'declined' for the event",
+        "operationId": "POSTposteventdeclined",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "event",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "331218348435",
+            "type": "string",
+            "description": "Represents the ID of the event object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{event}/picture": {
+      "get": {
+        "description": "The event's profile picture",
+        "operationId": "GETgeteventpicture",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "enum": [
+              "post",
+              "user",
+              "page",
+              "event",
+              "group",
+              "checkin"
+            ],
+            "default": "small",
+            "type": "integer",
+            "description": "One of square (50x50), small (50 pixels wide, variable height), and large (about 200 pixels wide,\n                            variable height)"
+          },
+          {
+            "name": "event",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "331218348435",
+            "type": "string",
+            "description": "Represents the ID of the event object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{friendlist}": {
+      "get": {
+        "description": "A Facebook friend list. This object represents the list itself and not the members of the list.",
+        "operationId": "GETgetfriendlist",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "friendlist",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Represents the ID of the FriendList object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "Deletes the FriendList.",
+        "operationId": "DELETEdeletefriendlist",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "friendlist",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Represents the ID of the FriendList object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/{friendlist}/members": {
+      "get": {
+        "description": "All of the users who are members of this list.",
+        "operationId": "GETgetfriendlistmembers",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "friendlist",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Represents the ID of the FriendList object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{friendlist}/members/{user}": {
+      "post": {
+        "description": "Adds a user to the friend list",
+        "operationId": "POSTpostfriendlistmembersuser",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "friendlist",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Represents the ID of the FriendList object."
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Represents the ID of the User to add to or remove from the friend list."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "Removes a user from the friend list",
+        "operationId": "DELETEdeletefriendlistmembersuser",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "friendlist",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Represents the ID of the FriendList object."
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Represents the ID of the User to add to or remove from the friend list."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/{group}": {
+      "get": {
+        "description": "A Facebook group",
+        "operationId": "GETgetgroup",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2204501798",
+            "type": "string",
+            "description": "Represents the ID of the group object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{group}/feed": {
+      "get": {
+        "description": "This group's wall",
+        "operationId": "GETgetgroupfeed",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2204501798",
+            "type": "string",
+            "description": "Represents the ID of the group object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Posts a status message on this group's wall",
+        "operationId": "POSTpostgroupfeedstatus",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Status Message content"
+          },
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2204501798",
+            "type": "string",
+            "description": "Represents the ID of the group object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{group}/members": {
+      "get": {
+        "description": "All of the users who are members of this group",
+        "operationId": "GETgetgroupmembers",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2204501798",
+            "type": "string",
+            "description": "Represents the ID of the group object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{group}/picture": {
+      "get": {
+        "description": "The profile picture of this group",
+        "operationId": "GETgetgrouppicture",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "enum": [
+              "post",
+              "user",
+              "page",
+              "event",
+              "group",
+              "checkin"
+            ],
+            "default": "small",
+            "type": "integer",
+            "description": "One of square (50x50), small (50 pixels wide, variable height), and large (about 200 pixels wide,\n                            variable height)"
+          },
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2204501798",
+            "type": "string",
+            "description": "Represents the ID of the group object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{group}/docs": {
+      "get": {
+        "description": "The docs in this group",
+        "operationId": "GETgetgroupdocs",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2204501798",
+            "type": "string",
+            "description": "Represents the ID of the group object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{link}": {
+      "get": {
+        "description": "A link shared on a user's wall",
+        "operationId": "GETgetlink",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "link",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "114961875194024",
+            "type": "string",
+            "description": "Represents the ID of the link object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{link}/comments": {
+      "get": {
+        "description": "All of the comments on this link.",
+        "operationId": "GETgetlinkcomments",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "link",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "114961875194024",
+            "type": "string",
+            "description": "Represents the ID of the link object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Posts a comment to this link.",
+        "operationId": "POSTpostlinkcomments",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Comment text"
+          },
+          {
+            "name": "link",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "114961875194024",
+            "type": "string",
+            "description": "Represents the ID of the link object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{link}/likes": {
+      "get": {
+        "description": "Users who like this link.",
+        "operationId": "GETgetlinklikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "link",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "114961875194024",
+            "type": "string",
+            "description": "Represents the ID of the link object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Likes this link.",
+        "operationId": "POSTpostlinklikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "link",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "114961875194024",
+            "type": "string",
+            "description": "Represents the ID of the link object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "Unlikes this link.",
+        "operationId": "DELETEdeletelinklikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "link",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "114961875194024",
+            "type": "string",
+            "description": "Represents the ID of the link object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/{note}": {
+      "get": {
+        "description": "A Facebook note",
+        "operationId": "GETgetnote",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "note",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "122788341354",
+            "type": "string",
+            "description": "Represents the ID of the note object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{note}/comments": {
+      "get": {
+        "description": "All of the comments on this note.",
+        "operationId": "GETgetnotecomments",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "note",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "122788341354",
+            "type": "string",
+            "description": "Represents the ID of the note object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Posts a comment to this note.",
+        "operationId": "POSTpostnotecomments",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Comment text"
+          },
+          {
+            "name": "note",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "122788341354",
+            "type": "string",
+            "description": "Represents the ID of the note object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{note}/likes": {
+      "get": {
+        "description": "Users who like this note.",
+        "operationId": "GETgetnotelikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "note",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "122788341354",
+            "type": "string",
+            "description": "Represents the ID of the note object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Likes this note.",
+        "operationId": "POSTpostnotelikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "note",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "122788341354",
+            "type": "string",
+            "description": "Represents the ID of the note object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "Unlikes this note.",
+        "operationId": "DELETEdeletenotelikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "note",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "122788341354",
+            "type": "string",
+            "description": "Represents the ID of the note object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/{page}": {
+      "get": {
+        "description": "Returns a Page",
+        "operationId": "GETgetpage",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{page}/feed": {
+      "get": {
+        "description": "This page's wall",
+        "operationId": "GETgetpagefeed",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Posts a status message on this page's wall",
+        "operationId": "POSTpostpagefeedstatus",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Status Message content"
+          },
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{page}/picture": {
+      "get": {
+        "description": "The page's profile picture",
+        "operationId": "GETgetpagepicture",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "enum": [
+              "post",
+              "user",
+              "page",
+              "event",
+              "group",
+              "checkin"
+            ],
+            "default": "small",
+            "type": "integer",
+            "description": "One of square (50x50), small (50 pixels wide, variable height), and large (about 200 pixels wide,\n                            variable height)"
+          },
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{page}/settings": {
+      "get": {
+        "description": "The page's post permission settings",
+        "operationId": "GETgetpagesettings",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "The page's post permission settings",
+        "operationId": "POSTpostpagesettings",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "setting",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "enum": [
+              "USERS_CAN_POST",
+              "USERS_CAN_POST_PHOTOS",
+              "USERS_CAN_TAG_PHOTOS",
+              "USERS_CAN_POST_VIDEOS"
+            ],
+            "type": "integer",
+            "description": "Which single setting to update: USERS_CAN_POST, USERS_CAN_POST_PHOTOS, USERS_CAN_TAG_PHOTOS, USERS_CAN_POST_VIDEOS"
+          },
+          {
+            "name": "value",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "boolean",
+            "description": ""
+          },
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{page}/tagged": {
+      "get": {
+        "description": "The photos, videos, and posts in which this page has been tagged",
+        "operationId": "GETgetpagetagged",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{page}/links": {
+      "get": {
+        "description": "The page's posted links",
+        "operationId": "GETgetpagelinks",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Posts a link on the page",
+        "operationId": "POSTpostpagelinks",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "link",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Link URL"
+          },
+          {
+            "name": "message",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Link message"
+          },
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{page}/photos": {
+      "get": {
+        "description": "The photos contained on this page",
+        "operationId": "GETgetpagephotos",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Adds a photo to the page",
+        "operationId": "POSTpostpagephotos",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Photo description"
+          },
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{page}/groups": {
+      "get": {
+        "description": "The groups this page is a member of",
+        "operationId": "GETgetpagegroups",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{page}/albums": {
+      "get": {
+        "description": "The photo albums this Page has uploaded",
+        "operationId": "GETgetpagealbums",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{page}/statuses": {
+      "get": {
+        "description": "The page's status updates",
+        "operationId": "GETgetpagestatuses",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Posts a status message on the page",
+        "operationId": "POSTpostpagestatuses",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Status Message content"
+          },
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{page}/videos": {
+      "get": {
+        "description": "The videos contained on this page",
+        "operationId": "GETgetpagevideos",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Publishes a video to the page",
+        "operationId": "POSTpostpagevideos",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "title",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Video title"
+          },
+          {
+            "name": "description",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Video description"
+          },
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{page}/notes": {
+      "get": {
+        "description": "The notes contained on this page",
+        "operationId": "GETgetpagenotes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Creates a note on the page",
+        "operationId": "POSTpostpagenotes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "The subject of the Note"
+          },
+          {
+            "name": "message",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Note content"
+          },
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{page}/posts": {
+      "get": {
+        "description": "The page's own posts",
+        "operationId": "GETgetpageposts",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{page}/events": {
+      "get": {
+        "description": "The events the Page is attending",
+        "operationId": "GETgetpageevents",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Creates an event for the page",
+        "operationId": "POSTpostpageevents",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Event name"
+          },
+          {
+            "name": "start_time",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "integer",
+            "format": "int64",
+            "description": "Event start time"
+          },
+          {
+            "name": "end_time",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "integer",
+            "format": "int64",
+            "description": "Event end time"
+          },
+          {
+            "name": "message",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Event description"
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Event location"
+          },
+          {
+            "name": "privacy_type",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "enum": [
+              "OPEN",
+              "CLOSED",
+              "SECRET"
+            ],
+            "default": "OPEN",
+            "type": "integer",
+            "description": "Event privacy setting"
+          },
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{page}/checkins": {
+      "get": {
+        "description": "Checkins made to this Place Page by the current user, and friends of the current user",
+        "operationId": "GETgetpagecheckins",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{page}/tabs": {
+      "get": {
+        "description": "The page's profile tabs",
+        "operationId": "GETgetpagetabs",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Installs a profile tab at the end of the current list of installed tabs for the page",
+        "operationId": "POSTpostpagetabs",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "ID of the application for which to install the tab"
+          },
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{page}/tabs/{tab}": {
+      "post": {
+        "description": "Updates an installed profile tab for a page",
+        "operationId": "POSTpostpagetabstab",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "position",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "integer",
+            "format": "int64",
+            "description": "Order in which the tab will appear on the profile. Must be after permanent tabs and less than the number of installed tabs. Index starts at 0"
+          },
+          {
+            "name": "custom_name",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Name to be used for the tab. If this is set to an empty string, the tab will use the application’s default tab name."
+          },
+          {
+            "name": "is_non_connection_landing_tab",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "boolean",
+            "description": "Set this tab as the default landing tab for users who have not liked and are not admins of the Page. If provided, value must be true."
+          },
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          },
+          {
+            "name": "tab",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Represents the ID of the tab."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "Deletes an installed profile tab (where is_permanent is not true) for a page",
+        "operationId": "DELETEdeletepagetabs",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          },
+          {
+            "name": "tab",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Represents the ID of the tab."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/{page}/admins": {
+      "get": {
+        "description": "A list of the Page's admins.",
+        "operationId": "GETgetpageadmins",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{page}/blocked": {
+      "get": {
+        "description": "A list of the users blocked from the page.",
+        "operationId": "GETgetpageblocked",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Blocks a user (or users) from posting content to the page",
+        "operationId": "POSTpostpageblocked",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "uids",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Comma-separated list of the user IDs you wish to block"
+          },
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "Unblocks a user (or users) for the page",
+        "operationId": "DELETEdeletepageblocked",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "uids",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Comma-separated list of the user IDs you wish to unblock"
+          },
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/{page}/blocked/{user}": {
+      "get": {
+        "description": "Checks if a user is blocked from the page",
+        "operationId": "GETgetpageblockeduser",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the page object."
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Represents the ID of a user."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{photo}": {
+      "get": {
+        "description": "An individual photo",
+        "operationId": "GETgetphoto",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "photo",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "98423808305",
+            "type": "string",
+            "description": "Represents the ID of the photo object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{photo}/comments": {
+      "get": {
+        "description": "All of the comments on this photo.",
+        "operationId": "GETgetphotocomments",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "photo",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "98423808305",
+            "type": "string",
+            "description": "Represents the ID of the photo object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Posts a comment to this photo.",
+        "operationId": "POSTpostphotocomments",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Comment text"
+          },
+          {
+            "name": "photo",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "98423808305",
+            "type": "string",
+            "description": "Represents the ID of the photo object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{photo}/likes": {
+      "get": {
+        "description": "Users who like this photo.",
+        "operationId": "GETgetphotolikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "photo",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "98423808305",
+            "type": "string",
+            "description": "Represents the ID of the photo object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Likes this photo.",
+        "operationId": "POSTpostphotolikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "photo",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "98423808305",
+            "type": "string",
+            "description": "Represents the ID of the photo object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "Unlikes this photo.",
+        "operationId": "DELETEdeletephotolikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "photo",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "98423808305",
+            "type": "string",
+            "description": "Represents the ID of the photo object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/{photo}/picture": {
+      "get": {
+        "description": "The album-sized view of the photo",
+        "operationId": "GETgetphotopicture",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "photo",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "98423808305",
+            "type": "string",
+            "description": "Represents the ID of the photo object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{photo}/tags": {
+      "get": {
+        "description": "Tags for this photo.",
+        "operationId": "GETgetphototags",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "photo",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "98423808305",
+            "type": "string",
+            "description": "Represents the ID of the photo object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Creates a tag on this photo.",
+        "operationId": "POSTpostphototags",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "USER_ID of the User to tag; can also be provided in URL path"
+          },
+          {
+            "name": "x",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "x coordinate of tag, as a percentage offset from the left edge of the picture"
+          },
+          {
+            "name": "y",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "y coordinate of tag, as a percentage offset from the top edge of the picture"
+          },
+          {
+            "name": "photo",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "98423808305",
+            "type": "string",
+            "description": "Represents the ID of the photo object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{photo}/tags/{user}": {
+      "post": {
+        "description": "Updates the position of a tag on this photo for the user.",
+        "operationId": "POSTpostphototagsuser",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "x",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "x coordinate of tag, as a percentage offset from the left edge of the picture"
+          },
+          {
+            "name": "y",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "y coordinate of tag, as a percentage offset from the top edge of the picture"
+          },
+          {
+            "name": "photo",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "98423808305",
+            "type": "string",
+            "description": "Represents the ID of the photo object."
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Represents the ID of the user."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{post}": {
+      "get": {
+        "description": "A Facebook post",
+        "operationId": "GETgetpost",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "post",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "122788341354",
+            "type": "string",
+            "description": "Represents the ID of the post object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{post}/comments": {
+      "get": {
+        "description": "All of the comments on this post.",
+        "operationId": "GETgetpostcomments",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "post",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "122788341354",
+            "type": "string",
+            "description": "Represents the ID of the post object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Posts a comment to this post.",
+        "operationId": "POSTpostpostcomments",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Comment text"
+          },
+          {
+            "name": "post",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "122788341354",
+            "type": "string",
+            "description": "Represents the ID of the post object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{post}/likes": {
+      "get": {
+        "description": "Users who like this post.",
+        "operationId": "GETgetpostlikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "post",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "122788341354",
+            "type": "string",
+            "description": "Represents the ID of the post object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Likes this post.",
+        "operationId": "POSTpostpostlikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "post",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "122788341354",
+            "type": "string",
+            "description": "Represents the ID of the post object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "Unlikes this post.",
+        "operationId": "DELETEdeletepostlikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "post",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "122788341354",
+            "type": "string",
+            "description": "Represents the ID of the post object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/{status}": {
+      "get": {
+        "description": "A Facebook status",
+        "operationId": "GETgetstatus",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "122788341354",
+            "type": "string",
+            "description": "Represents the ID of the status object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{status}/comments": {
+      "get": {
+        "description": "All of the comments on this status.",
+        "operationId": "GETgetstatuscomments",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "122788341354",
+            "type": "string",
+            "description": "Represents the ID of the status object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Posts a comment to this status.",
+        "operationId": "POSTpoststatuscomments",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Comment text"
+          },
+          {
+            "name": "status",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "122788341354",
+            "type": "string",
+            "description": "Represents the ID of the status object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{status}/likes": {
+      "get": {
+        "description": "Users who like this status.",
+        "operationId": "GETgetstatuslikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "122788341354",
+            "type": "string",
+            "description": "Represents the ID of the status object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Likes this status.",
+        "operationId": "POSTpoststatuslikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "122788341354",
+            "type": "string",
+            "description": "Represents the ID of the status object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "Unlikes this status.",
+        "operationId": "DELETEdeletestatuslikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "122788341354",
+            "type": "string",
+            "description": "Represents the ID of the status object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/{user}": {
+      "get": {
+        "description": "A user profile.",
+        "operationId": "GETgetuser",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "The fields to return"
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/accounts": {
+      "get": {
+        "description": "The Facebook apps and pages owned by the current user",
+        "operationId": "GETgetuseraccounts",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/achievements": {
+      "post": {
+        "description": "Posts an achievement for the user",
+        "operationId": "POSTpostuserachievements",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "achievement",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "The unique URL of the achievement which the user achieved."
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "Deletes an achievement for the user",
+        "operationId": "DELETEdeleteuserachievements",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "achievement",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "The unique URL of the achievement you wish to delete."
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/{user}/activities": {
+      "get": {
+        "description": "The activities listed on the user's profile",
+        "operationId": "GETgetuseractivities",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/albums": {
+      "get": {
+        "description": "The photo albums this user has created",
+        "operationId": "GETgetuseralbums",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Creates an album for the user",
+        "operationId": "POSTpostuseralbums",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Album name"
+          },
+          {
+            "name": "message",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Album description"
+          },
+          {
+            "name": "privacy",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Privacy settings for the Album. Format: A JSON-encoded object that defines the privacy setting for the album, for example: {\"value\":\"SELF\"}. Only the user can specify the privacy settings for the post."
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/apprequests": {
+      "get": {
+        "description": "The user's outstanding requests from an app.",
+        "operationId": "GETgetuserapprequests",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/books": {
+      "get": {
+        "description": "The books listed on the user's profile.",
+        "operationId": "GETgetuserbooks",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/checkins": {
+      "get": {
+        "description": "The places that the user has checked-into",
+        "operationId": "GETgetusercheckins",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Checks the user into a place",
+        "operationId": "POSTpostusercheckins",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "place",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Checkin Place ID; for example 110506962309835 for Facebook HQ"
+          },
+          {
+            "name": "coordinates",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "The user's location, as a string containing latitude and longitude: {\"latitude\":\"...\", \"longitude\": \"...\"}"
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Comma-separated list of tagged friends' user IDs"
+          },
+          {
+            "name": "message",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Checkin description"
+          },
+          {
+            "name": "link",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Checkin link"
+          },
+          {
+            "name": "picture",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Checkin picture"
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/events": {
+      "get": {
+        "description": "The events this user is attending.",
+        "operationId": "GETgetuserevents",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Creates an event for the user",
+        "operationId": "POSTpostuserevents",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Event name"
+          },
+          {
+            "name": "start_time",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "integer",
+            "format": "int64",
+            "description": "Event start time"
+          },
+          {
+            "name": "end_time",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "integer",
+            "format": "int64",
+            "description": "Event end time"
+          },
+          {
+            "name": "message",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Event description"
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Event location"
+          },
+          {
+            "name": "privacy_type",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "enum": [
+              "OPEN",
+              "CLOSED",
+              "SECRET"
+            ],
+            "default": "OPEN",
+            "type": "integer",
+            "description": "Event privacy setting"
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/feed": {
+      "get": {
+        "description": "This user's wall",
+        "operationId": "GETgetuserfeed",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2204501798",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Posts a status message on this user's wall",
+        "operationId": "POSTpostuserfeedstatus",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Status Message content"
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2204501798",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/friendlists": {
+      "post": {
+        "description": "Creates a FriendList for the user",
+        "operationId": "POSTpostuserfriendlists",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Friend list name"
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2204501798",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/friends": {
+      "get": {
+        "description": "The user's friends",
+        "operationId": "GETgetuserfriends",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/friends/{friend}": {
+      "get": {
+        "description": "Checks if the given user is a friend of the current user",
+        "operationId": "GETgetuserfriendsfriend",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          },
+          {
+            "name": "friend",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Represents the ID of the user's friend."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/games": {
+      "get": {
+        "description": "Games the user has added to the Arts and Entertainment section of their profile.",
+        "operationId": "GETgetusergames",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/groups": {
+      "get": {
+        "description": "The Groups that the user belongs to.",
+        "operationId": "GETgetusergroups",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/home": {
+      "get": {
+        "description": "The user's news feed",
+        "operationId": "GETgetusersearch",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/inbox": {
+      "get": {
+        "description": "The threads in this user's inbox.",
+        "operationId": "GETgetuserinbox",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/interests": {
+      "get": {
+        "description": "The interests listed on the user's profile",
+        "operationId": "GETgetuserinterests",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/likes": {
+      "get": {
+        "description": "All the pages this user has liked.",
+        "operationId": "GETgetuserlikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/likes/{page}": {
+      "get": {
+        "description": "Checks if the user likes the given page.",
+        "operationId": "GETgetuserlikespage",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          },
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Represents the ID of the page."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/links": {
+      "get": {
+        "description": "The user's posted links.",
+        "operationId": "GETgetuserlinks",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Posts a link on the user's profile page",
+        "operationId": "POSTpostuserlinks",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "link",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Link URL"
+          },
+          {
+            "name": "message",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Link message"
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/movies": {
+      "get": {
+        "description": "The movies listed on the user's profile",
+        "operationId": "GETgetusermovies",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/music": {
+      "get": {
+        "description": "The music listed on the user's profile",
+        "operationId": "GETgetusermusic",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/notes": {
+      "get": {
+        "description": "The user's notes",
+        "operationId": "GETgetusernotes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Creates a note on behalf of the user",
+        "operationId": "POSTpostusernotes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "The subject of the Note"
+          },
+          {
+            "name": "message",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Note content"
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/notifications": {
+      "get": {
+        "description": "The user's notifications",
+        "operationId": "GETgetusernotifications",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "include_read",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "default": false,
+            "type": "boolean",
+            "description": "Enables you to see notifications that the user has already read in addition to the ones which are unread"
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/outbox": {
+      "get": {
+        "description": "The messages in this user's outbox.",
+        "operationId": "GETgetuseroutbox",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/payments": {
+      "get": {
+        "description": "The transactions the user placed with an application.",
+        "operationId": "GETgetuserpayments",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/permissions": {
+      "get": {
+        "description": "The permissions that user has granted the application.",
+        "operationId": "GETgetuserpermissions",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "De-authorizes an application or revokes a specific extended permissions on behalf of a user",
+        "operationId": "DELETEdeleteuserpermissions",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "permission",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "The permission you wish to revoke. If you don't specify a permission then this will de-authorize the application completely."
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "platform",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/{user}/photos": {
+      "get": {
+        "description": "The photos the user is tagged in",
+        "operationId": "GETgetuserphotos",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "99394368305",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Posts a photo to the user's Wall",
+        "operationId": "POSTpostuserphotos",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Photo description"
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "99394368305",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/picture": {
+      "get": {
+        "description": "The user's profile picture",
+        "operationId": "GETgetuserpicture",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "enum": [
+              "post",
+              "user",
+              "page",
+              "event",
+              "group",
+              "checkin"
+            ],
+            "default": "small",
+            "type": "integer",
+            "description": "One of square (50x50), small (50 pixels wide, variable height), and large (about 200 pixels wide,\n                            variable height)"
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/pokes": {
+      "get": {
+        "description": "The user's pokes",
+        "operationId": "GETgetuserpokes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/posts": {
+      "get": {
+        "description": "The user's posts",
+        "operationId": "GETgetuserposts",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Creates a post on behalf of the user",
+        "operationId": "POSTpostuserposts",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Post message"
+          },
+          {
+            "name": "link",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Post URL"
+          },
+          {
+            "name": "picture",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Post thumbnail image"
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Post name"
+          },
+          {
+            "name": "caption",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Post caption"
+          },
+          {
+            "name": "description",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Post description"
+          },
+          {
+            "name": "actions",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Post actions"
+          },
+          {
+            "name": "privacy",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Post privacy settings"
+          },
+          {
+            "name": "object_attachment",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Facebook ID for an existing picture in the User's photo albums to use as the thumbnail image. The User must be the owner of the photo, and the photo cannot be part of a message attachment."
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/scores": {
+      "get": {
+        "description": "The scores for the user",
+        "operationId": "GETgetuserscores",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Posts a score for the user",
+        "operationId": "POSTpostuserscores",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "score",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "integer",
+            "format": "int64",
+            "description": "Numeric score with value < 0."
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/statuses": {
+      "get": {
+        "description": "The user's status updates",
+        "operationId": "GETgetuserstatuses",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Posts a status message on the user",
+        "operationId": "POSTpostuserstatuses",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Status Message content"
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/tagged": {
+      "get": {
+        "description": "Posts the user is tagged in",
+        "operationId": "GETgetusertagged",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/television": {
+      "get": {
+        "description": "The television listed on the user's profile",
+        "operationId": "GETgetusertelevision",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/updates": {
+      "get": {
+        "description": "The updates in this user's inbox.",
+        "operationId": "GETgetuserupdates",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{user}/videos": {
+      "get": {
+        "description": "The videos this user has been tagged in",
+        "operationId": "GETgetuservideos",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Publishes a video on behalf of the user",
+        "operationId": "POSTpostuservideos",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "title",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Video title"
+          },
+          {
+            "name": "description",
+            "in": "query",
+            "required": false,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Video description"
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "{user}",
+            "type": "string",
+            "description": "Represents the ID of the user object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{notification}": {
+      "post": {
+        "description": "Marks the notification as read",
+        "operationId": "POSTpostnotification",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "unread",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "default": "0",
+            "type": "boolean",
+            "description": ""
+          },
+          {
+            "name": "notification",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Represents the ID of the notification."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{video}": {
+      "get": {
+        "description": "An individual video",
+        "operationId": "GETgetvideo",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "video",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2031763147233",
+            "type": "string",
+            "description": "Represents the ID of the video object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{video}/comments": {
+      "get": {
+        "description": "All of the comments on this video.",
+        "operationId": "GETgetvideocomments",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "video",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2031763147233",
+            "type": "string",
+            "description": "Represents the ID of the video object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Posts a comment to this video.",
+        "operationId": "POSTpostvideocomments",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "required": true,
+            "x-is-map": false,
+            "type": "string",
+            "description": "Comment text"
+          },
+          {
+            "name": "video",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2031763147233",
+            "type": "string",
+            "description": "Represents the ID of the video object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "/{video}/likes": {
+      "get": {
+        "description": "Users who like this video.",
+        "operationId": "GETgetvideolikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "video",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2031763147233",
+            "type": "string",
+            "description": "Represents the ID of the video object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Likes this video.",
+        "operationId": "POSTpostvideolikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "video",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2031763147233",
+            "type": "string",
+            "description": "Represents the ID of the video object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "Unlikes this video.",
+        "operationId": "DELETEdeletevideolikes",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "video",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2031763147233",
+            "type": "string",
+            "description": "Represents the ID of the video object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/{video}/picture": {
+      "get": {
+        "description": "The image which represents the content of the video",
+        "operationId": "GETgetvideopicture",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "video",
+            "in": "path",
+            "required": true,
+            "x-is-map": false,
+            "default": "2031763147233",
+            "type": "string",
+            "description": "Represents the ID of the video object."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "type": {
+      "title": "type",
+      "type": "integer",
+      "format": "int64",
+      "enum": [
+        "post",
+        "user",
+        "page",
+        "event",
+        "group",
+        "checkin"
+      ]
+    },
+    "object": {
+      "title": "object",
+      "type": "integer",
+      "format": "int64",
+      "enum": [
+        "user",
+        "permissions",
+        "page"
+      ]
+    },
+    "setting": {
+      "title": "setting",
+      "type": "integer",
+      "format": "int64",
+      "enum": [
+        "USERS_CAN_POST",
+        "USERS_CAN_POST_PHOTOS",
+        "USERS_CAN_TAG_PHOTOS",
+        "USERS_CAN_POST_VIDEOS"
+      ]
+    },
+    "privacy_type": {
+      "title": "privacy_type",
+      "type": "integer",
+      "format": "int64",
+      "enum": [
+        "OPEN",
+        "CLOSED",
+        "SECRET"
+      ]
+    }
+  }
+}
