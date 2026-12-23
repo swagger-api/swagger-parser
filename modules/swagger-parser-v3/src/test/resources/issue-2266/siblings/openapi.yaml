@@ -1,0 +1,28 @@
+openapi: 3.1.0
+info:
+  title: test
+  version: 1.0.0
+paths:
+  /first:
+    get:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: 'schemas.yaml#/Thing'
+                description: first use
+  /second:
+    get:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: 'schemas.yaml#/Thing'
+                description: second use
+                properties:
+                  extra:
+                    $ref: 'schemas.yaml#/Extra'

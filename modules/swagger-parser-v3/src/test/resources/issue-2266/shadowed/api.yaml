@@ -1,0 +1,26 @@
+items:
+  get:
+    responses:
+      '200':
+        description: refers to the Item of the other file, the first to get the name
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: 'other.yaml#/components/schemas/Item'
+      '201':
+        description: refers to the Item of this file
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Item'
+components:
+  schemas:
+    Item:
+      type: object
+      properties:
+        own:
+          type: string

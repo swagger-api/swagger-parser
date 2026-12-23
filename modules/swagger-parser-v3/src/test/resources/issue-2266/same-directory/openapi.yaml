@@ -1,0 +1,14 @@
+openapi: 3.1.1
+info:
+  title: repro
+  version: 1.0.0
+paths:
+  /accounts:
+    post:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: './account.schema.json'

@@ -1,0 +1,24 @@
+openapi: 3.1.0
+info:
+  title: test
+  version: 1.0.0
+paths:
+  /widget:
+    get:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: 'widget.yaml'
+components:
+  schemas:
+    Widget:
+      $ref: 'widget.yaml'
+    Local:
+      $id: ./nested/
+      type: object
+      properties:
+        part:
+          $ref: 'bolt.yaml'

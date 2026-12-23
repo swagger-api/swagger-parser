@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import io.swagger.v3.core.util.Json31;
 import io.swagger.v3.core.util.Yaml31;
+import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.examples.Example;
 import io.swagger.v3.oas.models.headers.Header;
@@ -16,6 +17,7 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.parser.core.models.AuthorizationValue;
 import io.swagger.v3.parser.urlresolver.PermittedUrlsChecker;
 import io.swagger.v3.parser.util.DeserializationUtils;
+import io.swagger.v3.parser.util.RefUtils;
 import io.swagger.v3.parser.util.RemoteUrl;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.LoggerFactory;
@@ -25,11 +27,13 @@ import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
 import org.yaml.snakeyaml.representer.Representer;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiFunction;
 
 public class ReferenceVisitor extends AbstractVisitor {
@@ -221,7 +225,9 @@ public class ReferenceVisitor extends AbstractVisitor {
             JsonNode node = ReferenceUtils.jsonPointerEvaluate(fragment, referenceObject.getJsonNode(), ref);
             T resolved = openAPITraverser.deserializeFragment(node, clazz, ref, fragment, referenceObject.getMessages());
             ReferenceVisitor visitor = new ReferenceVisitor(referenceObject, openAPITraverser, this.visited, this.visitedMap, context);
-            return traverseFunction.apply(resolved, visitor);
+            T dereferenced = openAPITraverser.inDocument(visitor, () -> traverseFunction.apply(resolved, visitor));
+            openAPITraverser.dereferenced.add(dereferenced);
+            return dereferenced;
 
         } catch (Exception e) {
             LOGGER.error("Error resolving " + ref, e);
@@ -230,55 +236,137 @@ public class ReferenceVisitor extends AbstractVisitor {
         }
     }
 
+    /**
+     * Resolves the `$ref` of a schema. A `$ref` to a component, or to a schema of another document, which becomes a
+     * component, is rewritten in the given schema, which is then returned. Any other `$ref` returns the schema it leads to.
+     */
     public Schema resolveSchemaRef(Schema visiting, String ref, List<String> inheritedIds){
         try {
-            String baseURI = this.reference.getUri();
-            for (String id: inheritedIds) {
-                String urlWithoutHash = ReferenceUtils.toBaseURI(id);
-                baseURI = ReferenceUtils.resolve(urlWithoutHash, baseURI);
-                baseURI = ReferenceUtils.toBaseURI(baseURI);
-            }
-            baseURI = ReferenceUtils.resolve(ref, baseURI);
-            baseURI = ReferenceUtils.toBaseURI(baseURI);
-            Reference referenceObject;
-            boolean isAnchor = false;
-            if (this.reference.getReferenceSet().containsKey(baseURI)) {
-                referenceObject = this.reference.getReferenceSet().get(baseURI);
-            }
-            else {
-                JsonNode node;
-                try {
-                    node = parse(baseURI, this.reference.getAuths());
-                } catch (Exception e) {
-                    // we can not parse, try ref
-                    baseURI = toBaseURI(ref);
-                    node = parse(baseURI, this.reference.getAuths());
+            SchemaTarget target = locateSchema(ref, inheritedIds);
+            boolean resolveFully = context.getParseOptions().isResolveFully();
+            String component = resolveFully ? null : openAPITraverser.toComponent(target);
+            if (component != null) {
+                if (!ReferenceUtils.isLocalRef(ref) || !target.visitor.isRoot() || !isRoot()) {
+                    visiting.set$ref(Components.COMPONENTS_SCHEMAS_REF + component);
                 }
-                referenceObject = toSchemaReference(baseURI, node);
+                return visiting;
             }
-            String fragment = ReferenceUtils.getFragment(ref);
-            JsonNode evaluatedNode;
-            try {
-                evaluatedNode = ReferenceUtils.jsonPointerEvaluate(fragment, referenceObject.getJsonNode(), ref);
-            } catch (RuntimeException e) {
-                // maybe anchor
-                evaluatedNode = findAnchor(referenceObject.getJsonNode(), fragment);
-                if (evaluatedNode == null) {
-                    throw new RuntimeException("Could not find " + fragment + " in contents of " + ref);
-                }
-                isAnchor = true;
+            Schema resolved = target.deserialize();
+            Schema traversed = openAPITraverser.inDocument(target.visitor,
+                    () -> openAPITraverser.traverseSchema(resolved, target.visitor, inheritedIds));
+            if (resolveFully) {
+                openAPITraverser.addInlinedComponent(target, traversed);
             }
-            Schema resolved = openAPITraverser.deserializeFragment(evaluatedNode, Schema.class, ref, fragment, referenceObject.getMessages());
-            if (isAnchor) {
-                resolved.$anchor(null);
-            }
-            ReferenceVisitor visitor = new ReferenceVisitor(referenceObject, openAPITraverser, this.visited, this.visitedMap, context);
-            return openAPITraverser.traverseSchema(resolved, visitor, inheritedIds);
+            return traversed;
         } catch (Exception e) {
             LOGGER.error("Error resolving schema " + ref, e);
             this.reference.getMessages().add(e.getMessage());
             return null;
         }
+    }
+
+    /**
+     * The schema a `$ref` leads to.
+     */
+    static class SchemaTarget {
+        final String ref;
+        final String fragment;
+        final JsonNode node;
+        /** visits the document that holds the schema */
+        final ReferenceVisitor visitor;
+
+        SchemaTarget(String ref, String fragment, JsonNode node, ReferenceVisitor visitor) {
+            this.ref = ref;
+            this.fragment = fragment == null ? "" : fragment;
+            this.node = node;
+            this.visitor = visitor;
+        }
+
+        /** identifies the schema, whatever the `$ref` that led to it looks like */
+        String key() throws Exception {
+            return ReferenceUtils.canonicalURI(visitor.reference.getUri()) + "#" + fragment;
+        }
+
+        /** the component name that the OpenAPI 3.0 resolver would try first */
+        String componentName() throws Exception {
+            String name = fragment.isEmpty() || fragment.startsWith("/")
+                    ? RefUtils.computeDefinitionName(key().replaceFirst("#$", ""))
+                    : fragment;
+            return ReferenceUtils.unescapePointer(name).replaceAll("[^A-Za-z0-9._-]", "_");
+        }
+
+        Schema deserialize() {
+            Schema schema = visitor.openAPITraverser.deserializeFragment(node, Schema.class, ref, fragment, visitor.reference.getMessages());
+            if (fragment.equals(schema.get$anchor())) {
+                schema.$anchor(null);
+            }
+            return schema;
+        }
+    }
+
+    boolean isRoot() throws Exception {
+        return openAPITraverser.embeddedResources.contains(reference.getUri()) ||
+                ReferenceUtils.canonicalURI(reference.getUri()).equals(ReferenceUtils.canonicalURI(context.getRootUri()));
+    }
+
+    /**
+     * Finds the schema a `$ref` leads to. A schema that is nothing but a `$ref` to one of the same name, as in a document
+     * that re-exports the schemas of another, is skipped.
+     */
+    SchemaTarget locateSchema(String ref, List<String> inheritedIds) throws Exception {
+        SchemaTarget target = findSchema(ref, inheritedIds);
+        Set<String> skipped = new HashSet<>();
+        while (!target.visitor.isRoot() && target.node.size() == 1 && target.node.path("$ref").isTextual()
+                && skipped.add(target.key())) {
+            SchemaTarget next = target.visitor.findSchema(target.node.get("$ref").asText(), Collections.emptyList());
+            if (!next.componentName().equals(target.componentName())) {
+                break;
+            }
+            target = next;
+        }
+        return target;
+    }
+
+    private SchemaTarget findSchema(String ref, List<String> inheritedIds) throws Exception {
+        String baseURI = this.reference.getUri();
+        for (String id: inheritedIds) {
+            String urlWithoutHash = ReferenceUtils.toBaseURI(id);
+            baseURI = ReferenceUtils.resolve(urlWithoutHash, baseURI);
+            baseURI = ReferenceUtils.toBaseURI(baseURI);
+        }
+        baseURI = ReferenceUtils.resolve(ref, baseURI);
+        baseURI = ReferenceUtils.toBaseURI(baseURI);
+        Reference referenceObject;
+        if (this.reference.getReferenceSet().containsKey(baseURI)) {
+            referenceObject = this.reference.getReferenceSet().get(baseURI);
+        }
+        else {
+            JsonNode node;
+            try {
+                node = parse(baseURI, this.reference.getAuths());
+            } catch (Exception e) {
+                // we can not parse, try ref
+                baseURI = toBaseURI(ref);
+                node = parse(baseURI, this.reference.getAuths());
+            }
+            referenceObject = toSchemaReference(baseURI, node);
+            if (context.getIdsCache().containsKey(baseURI)) {
+                openAPITraverser.embeddedResources.add(baseURI);
+            }
+        }
+        String fragment = ReferenceUtils.getFragment(ref);
+        JsonNode evaluatedNode;
+        try {
+            evaluatedNode = ReferenceUtils.jsonPointerEvaluate(fragment, referenceObject.getJsonNode(), ref);
+        } catch (RuntimeException e) {
+            // maybe anchor
+            evaluatedNode = findAnchor(referenceObject.getJsonNode(), fragment);
+            if (evaluatedNode == null) {
+                throw new RuntimeException("Could not find " + fragment + " in contents of " + ref);
+            }
+        }
+        return new SchemaTarget(ref, fragment, evaluatedNode,
+                new ReferenceVisitor(referenceObject, openAPITraverser, this.visited, this.visitedMap, context));
     }
 
     public JsonNode findAnchor(JsonNode root, String anchor) {
@@ -335,6 +423,8 @@ public class ReferenceVisitor extends AbstractVisitor {
         // check if the URL is defined as $id in current document
         if (context.getIdsCache().containsKey(absoluteUri)) {
             return deserializeIntoTree(context.getIdsCache().get(absoluteUri));
+        } else if (openAPITraverser.unreadable.containsKey(absoluteUri)) {
+            throw openAPITraverser.unreadable.get(absoluteUri);
         } else {
             Traverser idsTraverser = new IdsTraverser(context);
             idsTraverser.traverse(context.getOpenApi(), null);
@@ -343,6 +433,11 @@ public class ReferenceVisitor extends AbstractVisitor {
             }
         }
 
-        return deserializeIntoTree(readURI(absoluteUri, auths, permittedUrlsChecker));
+        try {
+            return deserializeIntoTree(readURI(absoluteUri, auths, permittedUrlsChecker));
+        } catch (Exception e) {
+            openAPITraverser.unreadable.put(absoluteUri, e);
+            throw e;
+        }
     }
 }

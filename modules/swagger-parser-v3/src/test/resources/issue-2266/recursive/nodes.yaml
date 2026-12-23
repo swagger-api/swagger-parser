@@ -1,0 +1,252 @@
+Node0:
+  type: object
+  properties:
+    children:
+      type: array
+      items:
+        $ref: '#/Node1'
+    any:
+      oneOf:
+        - $ref: 'nodes.yaml#/Node0'
+        - $ref: '#/Node1'
+        - $ref: 'nodes.yaml#/Node2'
+        - $ref: '#/Node3'
+        - $ref: 'nodes.yaml#/Node4'
+        - $ref: '#/Node5'
+        - $ref: 'nodes.yaml#/Node6'
+        - $ref: '#/Node7'
+        - $ref: 'nodes.yaml#/Node8'
+        - $ref: '#/Node9'
+        - $ref: 'nodes.yaml#/Node10'
+        - $ref: '#/Node11'
+Node1:
+  type: object
+  properties:
+    children:
+      type: array
+      items:
+        $ref: '#/Node2'
+    any:
+      oneOf:
+        - $ref: 'nodes.yaml#/Node0'
+        - $ref: '#/Node1'
+        - $ref: 'nodes.yaml#/Node2'
+        - $ref: '#/Node3'
+        - $ref: 'nodes.yaml#/Node4'
+        - $ref: '#/Node5'
+        - $ref: 'nodes.yaml#/Node6'
+        - $ref: '#/Node7'
+        - $ref: 'nodes.yaml#/Node8'
+        - $ref: '#/Node9'
+        - $ref: 'nodes.yaml#/Node10'
+        - $ref: '#/Node11'
+Node2:
+  type: object
+  properties:
+    children:
+      type: array
+      items:
+        $ref: '#/Node3'
+    any:
+      oneOf:
+        - $ref: 'nodes.yaml#/Node0'
+        - $ref: '#/Node1'
+        - $ref: 'nodes.yaml#/Node2'
+        - $ref: '#/Node3'
+        - $ref: 'nodes.yaml#/Node4'
+        - $ref: '#/Node5'
+        - $ref: 'nodes.yaml#/Node6'
+        - $ref: '#/Node7'
+        - $ref: 'nodes.yaml#/Node8'
+        - $ref: '#/Node9'
+        - $ref: 'nodes.yaml#/Node10'
+        - $ref: '#/Node11'
+Node3:
+  type: object
+  properties:
+    children:
+      type: array
+      items:
+        $ref: '#/Node4'
+    any:
+      oneOf:
+        - $ref: 'nodes.yaml#/Node0'
+        - $ref: '#/Node1'
+        - $ref: 'nodes.yaml#/Node2'
+        - $ref: '#/Node3'
+        - $ref: 'nodes.yaml#/Node4'
+        - $ref: '#/Node5'
+        - $ref: 'nodes.yaml#/Node6'
+        - $ref: '#/Node7'
+        - $ref: 'nodes.yaml#/Node8'
+        - $ref: '#/Node9'
+        - $ref: 'nodes.yaml#/Node10'
+        - $ref: '#/Node11'
+Node4:
+  type: object
+  properties:
+    children:
+      type: array
+      items:
+        $ref: '#/Node5'
+    any:
+      oneOf:
+        - $ref: 'nodes.yaml#/Node0'
+        - $ref: '#/Node1'
+        - $ref: 'nodes.yaml#/Node2'
+        - $ref: '#/Node3'
+        - $ref: 'nodes.yaml#/Node4'
+        - $ref: '#/Node5'
+        - $ref: 'nodes.yaml#/Node6'
+        - $ref: '#/Node7'
+        - $ref: 'nodes.yaml#/Node8'
+        - $ref: '#/Node9'
+        - $ref: 'nodes.yaml#/Node10'
+        - $ref: '#/Node11'
+Node5:
+  type: object
+  properties:
+    children:
+      type: array
+      items:
+        $ref: '#/Node6'
+    any:
+      oneOf:
+        - $ref: 'nodes.yaml#/Node0'
+        - $ref: '#/Node1'
+        - $ref: 'nodes.yaml#/Node2'
+        - $ref: '#/Node3'
+        - $ref: 'nodes.yaml#/Node4'
+        - $ref: '#/Node5'
+        - $ref: 'nodes.yaml#/Node6'
+        - $ref: '#/Node7'
+        - $ref: 'nodes.yaml#/Node8'
+        - $ref: '#/Node9'
+        - $ref: 'nodes.yaml#/Node10'
+        - $ref: '#/Node11'
+Node6:
+  type: object
+  properties:
+    children:
+      type: array
+      items:
+        $ref: '#/Node7'
+    any:
+      oneOf:
+        - $ref: 'nodes.yaml#/Node0'
+        - $ref: '#/Node1'
+        - $ref: 'nodes.yaml#/Node2'
+        - $ref: '#/Node3'
+        - $ref: 'nodes.yaml#/Node4'
+        - $ref: '#/Node5'
+        - $ref: 'nodes.yaml#/Node6'
+        - $ref: '#/Node7'
+        - $ref: 'nodes.yaml#/Node8'
+        - $ref: '#/Node9'
+        - $ref: 'nodes.yaml#/Node10'
+        - $ref: '#/Node11'
+Node7:
+  type: object
+  properties:
+    children:
+      type: array
+      items:
+        $ref: '#/Node8'
+    any:
+      oneOf:
+        - $ref: 'nodes.yaml#/Node0'
+        - $ref: '#/Node1'
+        - $ref: 'nodes.yaml#/Node2'
+        - $ref: '#/Node3'
+        - $ref: 'nodes.yaml#/Node4'
+        - $ref: '#/Node5'
+        - $ref: 'nodes.yaml#/Node6'
+        - $ref: '#/Node7'
+        - $ref: 'nodes.yaml#/Node8'
+        - $ref: '#/Node9'
+        - $ref: 'nodes.yaml#/Node10'
+        - $ref: '#/Node11'
+Node8:
+  type: object
+  properties:
+    children:
+      type: array
+      items:
+        $ref: '#/Node9'
+    any:
+      oneOf:
+        - $ref: 'nodes.yaml#/Node0'
+        - $ref: '#/Node1'
+        - $ref: 'nodes.yaml#/Node2'
+        - $ref: '#/Node3'
+        - $ref: 'nodes.yaml#/Node4'
+        - $ref: '#/Node5'
+        - $ref: 'nodes.yaml#/Node6'
+        - $ref: '#/Node7'
+        - $ref: 'nodes.yaml#/Node8'
+        - $ref: '#/Node9'
+        - $ref: 'nodes.yaml#/Node10'
+        - $ref: '#/Node11'
+Node9:
+  type: object
+  properties:
+    children:
+      type: array
+      items:
+        $ref: '#/Node10'
+    any:
+      oneOf:
+        - $ref: 'nodes.yaml#/Node0'
+        - $ref: '#/Node1'
+        - $ref: 'nodes.yaml#/Node2'
+        - $ref: '#/Node3'
+        - $ref: 'nodes.yaml#/Node4'
+        - $ref: '#/Node5'
+        - $ref: 'nodes.yaml#/Node6'
+        - $ref: '#/Node7'
+        - $ref: 'nodes.yaml#/Node8'
+        - $ref: '#/Node9'
+        - $ref: 'nodes.yaml#/Node10'
+        - $ref: '#/Node11'
+Node10:
+  type: object
+  properties:
+    children:
+      type: array
+      items:
+        $ref: '#/Node11'
+    any:
+      oneOf:
+        - $ref: 'nodes.yaml#/Node0'
+        - $ref: '#/Node1'
+        - $ref: 'nodes.yaml#/Node2'
+        - $ref: '#/Node3'
+        - $ref: 'nodes.yaml#/Node4'
+        - $ref: '#/Node5'
+        - $ref: 'nodes.yaml#/Node6'
+        - $ref: '#/Node7'
+        - $ref: 'nodes.yaml#/Node8'
+        - $ref: '#/Node9'
+        - $ref: 'nodes.yaml#/Node10'
+        - $ref: '#/Node11'
+Node11:
+  type: object
+  properties:
+    children:
+      type: array
+      items:
+        $ref: '#/Node0'
+    any:
+      oneOf:
+        - $ref: 'nodes.yaml#/Node0'
+        - $ref: '#/Node1'
+        - $ref: 'nodes.yaml#/Node2'
+        - $ref: '#/Node3'
+        - $ref: 'nodes.yaml#/Node4'
+        - $ref: '#/Node5'
+        - $ref: 'nodes.yaml#/Node6'
+        - $ref: '#/Node7'
+        - $ref: 'nodes.yaml#/Node8'
+        - $ref: '#/Node9'
+        - $ref: 'nodes.yaml#/Node10'
+        - $ref: '#/Node11'

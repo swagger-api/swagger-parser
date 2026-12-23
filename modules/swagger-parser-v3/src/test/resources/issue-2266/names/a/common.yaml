@@ -1,0 +1,10 @@
+components:
+  schemas:
+    Item:
+      type: object
+      properties:
+        a:
+          type: string
+    Size:
+      type: string
+      enum: [small, large]

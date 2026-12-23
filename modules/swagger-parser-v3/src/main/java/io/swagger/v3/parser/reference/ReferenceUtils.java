@@ -29,6 +29,17 @@ public class ReferenceUtils {
         return new URI(baseURI).resolve(uri).toString();
     }
 
+    /**
+     * The normalized form of an absolute URI without its fragment, so that `file:///a/b.yaml` equals `file:/a/c/../b.yaml`.
+     */
+    static String canonicalURI(String uri) throws Exception {
+        URI normalized = new URI(uri).normalize();
+        if (normalized.isOpaque()) {
+            return toBaseURI(uri);
+        }
+        return new URI(normalized.getScheme(), normalized.getAuthority(), normalized.getPath(), normalized.getQuery(), null).toString();
+    }
+
     public static boolean isLocalRef(String ref) {
         if (!StringUtils.isBlank(ref) && ref.startsWith("#")) {
             return true;

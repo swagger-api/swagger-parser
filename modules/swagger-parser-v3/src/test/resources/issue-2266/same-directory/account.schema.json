@@ -1,0 +1,9 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "title": "Account",
+    "properties": {
+        "id": { "type": "string" },
+        "preferences": { "$ref": "preferences.schema.json" }
+    }
+}

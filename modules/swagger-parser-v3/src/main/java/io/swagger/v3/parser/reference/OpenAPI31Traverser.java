@@ -13,6 +13,7 @@ import io.swagger.v3.oas.models.callbacks.Callback;
 import io.swagger.v3.oas.models.examples.Example;
 import io.swagger.v3.oas.models.headers.Header;
 import io.swagger.v3.oas.models.links.Link;
+import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Encoding;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
@@ -25,14 +26,20 @@ import io.swagger.v3.parser.util.DeserializationUtils;
 import io.swagger.v3.parser.util.OpenAPIDeserializer;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiFunction;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 public class OpenAPI31Traverser implements Traverser {
 
@@ -57,12 +64,56 @@ public class OpenAPI31Traverser implements Traverser {
 
     public Set<Object> visiting = new HashSet<>();
     protected HashMap<Object, Object> visitedMap = new HashMap<>();
+    /** the two above are for the current document, as an equal $ref means something else in another one */
+    private final Map<String, Set<Object>> visitingByDocument = new HashMap<>();
+    private final Map<String, HashMap<Object, Object>> visitedMapByDocument = new HashMap<>();
+    /** objects that a $ref led to, already traversed in the document that holds them */
+    final Set<Object> dereferenced = Collections.newSetFromMap(new IdentityHashMap<>());
+    /** URIs of the schemas in the root document that are identified by an $id */
+    final Set<String> embeddedResources = new HashSet<>();
+    /** why documents could not be read, by URI */
+    final Map<String, Exception> unreadable = new HashMap<>();
+
+    /** component names of the schemas of other documents, by {@link ReferenceVisitor.SchemaTarget#key()} */
+    private final Map<String, String> externalSchemaNames = new HashMap<>();
+    /** the schemas of other documents by component name, added to the root document once it is traversed */
+    private final Map<String, Schema> externalSchemas = new LinkedHashMap<>();
+    /** traversals of the external schemas; deferred, so that recursive schemas don't nest */
+    private final Deque<Runnable> pendingSchemas = new ArrayDeque<>();
 
     public OpenAPI traverse(OpenAPI openAPI, Visitor visitor) throws Exception {
         if (!(visitor instanceof ReferenceVisitor)) {
             return openAPI;
         }
+        String uri = ((ReferenceVisitor)visitor).reference.getUri();
+        visitingByDocument.put(uri, visiting);
+        visitedMapByDocument.put(uri, visitedMap);
         return traverseOpenApi(openAPI, (ReferenceVisitor)visitor);
+    }
+
+    /**
+     * For other documents than the root one: after traversal their objects hold refs to the root document's components,
+     * which would be mistaken for equal refs to components of their own.
+     */
+    private static class NothingVisited extends HashMap<Object, Object> {
+        @Override
+        public Object put(Object key, Object value) {
+            return null;
+        }
+    }
+
+    <T> T inDocument(ReferenceVisitor visitor, Supplier<T> traversal) {
+        Set<Object> outerVisiting = visiting;
+        HashMap<Object, Object> outerVisitedMap = visitedMap;
+        visiting = visitingByDocument.computeIfAbsent(visitor.reference.getUri(), uri -> new HashSet<>());
+        visitedMap = visitedMapByDocument.computeIfAbsent(visitor.reference.getUri(), uri ->
+                context.getParseOptions().isResolveFully() ? new HashMap<>() : new NothingVisited());
+        try {
+            return traversal.get();
+        } finally {
+            visiting = outerVisiting;
+            visitedMap = outerVisitedMap;
+        }
     }
 
     private OpenAPIDeserializer deserializer = new OpenAPIDeserializer();
@@ -121,6 +172,7 @@ public class OpenAPI31Traverser implements Traverser {
         if (resolved == null) {
             resolved = openAPI;
         }
+        claimComponentNames(resolved, visitor);
         Paths paths = traversePaths(resolved.getPaths(), visitor);
         if (paths != null) {
             resolved.paths(paths);
@@ -131,6 +183,8 @@ public class OpenAPI31Traverser implements Traverser {
         }
 
         traverseMap(resolved.getWebhooks(), visitor, this::traversePathItem);
+
+        addExternalSchemas(resolved);
 
         // resolved.getServers();
 
@@ -296,11 +350,13 @@ public class OpenAPI31Traverser implements Traverser {
             resolvedNotNull = true;
         }
 
-        traverseMap(resolved.getContent(), visitor, this::traverseMediaType);
+        if (!dereferenced.contains(resolved)) {
+            traverseMap(resolved.getContent(), visitor, this::traverseMediaType);
 
-        traverseMap(resolved.getHeaders(), visitor, this::traverseHeader);
+            traverseMap(resolved.getHeaders(), visitor, this::traverseHeader);
 
-        traverseMap(resolved.getLinks(), visitor, this::traverseLink);
+            traverseMap(resolved.getLinks(), visitor, this::traverseLink);
+        }
 
         // TODO ignored as no dereference for servers atm
         // resolved.getServers()
@@ -343,7 +399,9 @@ public class OpenAPI31Traverser implements Traverser {
             resolvedNotNull = true;
         }
 
-        traverseMap(resolved.getContent(), visitor, this::traverseMediaType);
+        if (!dereferenced.contains(resolved)) {
+            traverseMap(resolved.getContent(), visitor, this::traverseMediaType);
+        }
 
         // only if this is root and local ref
         if (shouldHandleRootLocalRefs(resolvedNotNull, requestBody.get$ref(), visitor)) {
@@ -390,6 +448,40 @@ public class OpenAPI31Traverser implements Traverser {
             resolvedNotNull = true;
         }
 
+        if (!dereferenced.contains(resolved)) {
+            traversePathItemChildren(resolved, visitor);
+        }
+
+        // TODO ignored as no dereference for servers atm
+        // resolved.getServers()
+
+        // only if this is root and local ref
+        if (shouldHandleRootLocalRefs(resolvedNotNull, pathItem.get$ref(), visitor)) {
+            ensureComponents(context.getOpenApi());
+            if (context.getOpenApi().getComponents().getPathItems() == null) context.getOpenApi().getComponents().pathItems(new LinkedHashMap<>());
+            visitedMap.put(pathItem, deepcopy(pathItem, PathItem.class));
+            visiting.remove(pathItem);
+            return handleRootLocalRefs(pathItem.get$ref(), resolved, context.getOpenApi().getComponents().getPathItems());
+        }
+
+        // merge stuff
+        if (pathItem.getParameters() != null) {
+            resolved.parameters(pathItem.getParameters());
+        }
+        if (pathItem.getDescription() != null) {
+            resolved.description(pathItem.getDescription());
+        }
+        if (pathItem.getSummary() != null) {
+            resolved.summary(pathItem.getSummary());
+        }
+        // TODO additional undefined merge if other props are defined
+
+        visitedMap.put(pathItem, deepcopy(resolved, PathItem.class));
+        visiting.remove(pathItem);
+        return resolved;
+    }
+
+    private void traversePathItemChildren(PathItem resolved, ReferenceVisitor visitor) {
         Operation getOp = resolved.getGet();
         Operation resolvedOperation = traverseOperation(getOp, visitor);
         if (resolvedOperation != null) {
@@ -439,34 +531,6 @@ public class OpenAPI31Traverser implements Traverser {
                 }
             }
         }
-
-        // TODO ignored as no dereference for servers atm
-        // resolved.getServers()
-
-        // only if this is root and local ref
-        if (shouldHandleRootLocalRefs(resolvedNotNull, pathItem.get$ref(), visitor)) {
-            ensureComponents(context.getOpenApi());
-            if (context.getOpenApi().getComponents().getPathItems() == null) context.getOpenApi().getComponents().pathItems(new LinkedHashMap<>());
-            visitedMap.put(pathItem, deepcopy(pathItem, PathItem.class));
-            visiting.remove(pathItem);
-            return handleRootLocalRefs(pathItem.get$ref(), resolved, context.getOpenApi().getComponents().getPathItems());
-        }
-
-        // merge stuff
-        if (pathItem.getParameters() != null) {
-            resolved.parameters(pathItem.getParameters());
-        }
-        if (pathItem.getDescription() != null) {
-            resolved.description(pathItem.getDescription());
-        }
-        if (pathItem.getSummary() != null) {
-            resolved.summary(pathItem.getSummary());
-        }
-        // TODO additional undefined merge if other props are defined
-
-        visitedMap.put(pathItem, deepcopy(resolved, PathItem.class));
-        visiting.remove(pathItem);
-        return resolved;
     }
 
     public Parameter traverseParameter(Parameter parameter, ReferenceVisitor visitor) {
@@ -491,15 +555,17 @@ public class OpenAPI31Traverser implements Traverser {
             resolvedNotNull = true;
         }
 
-        traverseMap(resolved.getContent(), visitor, this::traverseMediaType);
-        if (resolved.getSchema() != null) {
-            Schema schema = traverseSchema(resolved.getSchema(), visitor, new ArrayList<>());
-            if (schema != null) {
-                resolved.setSchema(schema);
+        if (!dereferenced.contains(resolved)) {
+            traverseMap(resolved.getContent(), visitor, this::traverseMediaType);
+            if (resolved.getSchema() != null) {
+                Schema schema = traverseSchema(resolved.getSchema(), visitor, new ArrayList<>());
+                if (schema != null) {
+                    resolved.setSchema(schema);
+                }
             }
-        }
 
-        traverseMap(resolved.getExamples(), visitor, this::traverseExample);
+            traverseMap(resolved.getExamples(), visitor, this::traverseExample);
+        }
 
         // only if this is root and local ref
         if (shouldHandleRootLocalRefs(resolvedNotNull, parameter.get$ref(), visitor)) {
@@ -657,11 +723,13 @@ public class OpenAPI31Traverser implements Traverser {
         } else {
             resolvedNotNull = true;
         }
-        traverseMap(resolved.getContent(), visitor, this::traverseMediaType);
-        if (resolved.getSchema() != null) {
-            Schema schema = traverseSchema(resolved.getSchema(), visitor, new ArrayList<>());
-            if (schema != null) {
-                resolved.setSchema(schema);
+        if (!dereferenced.contains(resolved)) {
+            traverseMap(resolved.getContent(), visitor, this::traverseMediaType);
+            if (resolved.getSchema() != null) {
+                Schema schema = traverseSchema(resolved.getSchema(), visitor, new ArrayList<>());
+                if (schema != null) {
+                    resolved.setSchema(schema);
+                }
             }
         }
 
@@ -750,7 +818,9 @@ public class OpenAPI31Traverser implements Traverser {
             resolvedNotNull = true;
         }
 
-        traverseMap(resolved.getHeaders(), visitor, this::traverseHeader);
+        if (!dereferenced.contains(resolved)) {
+            traverseMap(resolved.getHeaders(), visitor, this::traverseHeader);
+        }
 
         // TODO ignored as no dereference for servers atm
         // resolved.getServers()
@@ -784,17 +854,19 @@ public class OpenAPI31Traverser implements Traverser {
         }
         visiting.add(schema);
 
-        if (StringUtils.isNotBlank(schema.get$id())) {
-            inheritedIds.add(schema.get$id());
+        String id = schema.get$id();
+        if (StringUtils.isNotBlank(id)) {
+            inheritedIds.add(id);
             try {
                 String resolvedURI = visitor.reference.getUri();
-                for (String id : inheritedIds) {
-                    String urlWithoutHash = ReferenceUtils.toBaseURI(id);
+                for (String inheritedId : inheritedIds) {
+                    String urlWithoutHash = ReferenceUtils.toBaseURI(inheritedId);
                     resolvedURI = ReferenceUtils.resolve(urlWithoutHash, resolvedURI);
                     resolvedURI = ReferenceUtils.toBaseURI(resolvedURI);
                 }
                 context.getIdsCache().put(resolvedURI, Json31.pretty(schema));
-                if (!visitor.reference.getReferenceSet().containsKey(resolvedURI)) {
+                // the root document has no tree to look the schema up in, so leave that to the ids cache
+                if (visitor.reference.getJsonNode() != null && !visitor.reference.getReferenceSet().containsKey(resolvedURI)) {
                     visitor.reference.getReferenceSet().put(resolvedURI, visitor.reference);
                 }
             } catch (Exception e) {
@@ -808,7 +880,8 @@ public class OpenAPI31Traverser implements Traverser {
         if (resolved == null) {
             resolved = schema;
         } else {
-            resolvedNotNull = true;
+            // a $ref to a component returns the same schema
+            resolvedNotNull = resolved != schema;
         }
 
         traverseSchemaMap(resolved.getProperties(), visitor, inheritedIds);
@@ -913,7 +986,7 @@ public class OpenAPI31Traverser implements Traverser {
                 resolved.setUnevaluatedProperties(traversedSchema);
             }
         }
-
+        traverseDiscriminator(resolved.getDiscriminator(), visitor, inheritedIds);
 
         // only if this is root and local ref
         if (shouldHandleRootLocalRefs(resolvedNotNull, schema.get$ref(), visitor)) {
@@ -928,13 +1001,161 @@ public class OpenAPI31Traverser implements Traverser {
         }
         // merge ALL STUFF
         mergeSchemas(schema, resolved);
+        if (StringUtils.isNotBlank(resolved.get$id()) && !context.getParseOptions().isResolveFully()
+                && Json31.pretty(resolved).contains('"' + Components.COMPONENTS_SCHEMAS_REF)) {
+            // the refs to components would be relative to the $id
+            resolved.set$id(null);
+        }
         visitedMap.put(schema, deepcopy(resolved, Schema.class));
         visiting.remove(schema);
-        if (StringUtils.isNotBlank(schema.get$id())) {
-            inheritedIds.remove(schema.get$id());
+        if (StringUtils.isNotBlank(id)) {
+            inheritedIds.remove(id);
         }
         return resolved;
 
+    }
+
+    /**
+     * The mapping may be the only thing that leads to a subtype. In the root document local refs are left alone.
+     */
+    private void traverseDiscriminator(Discriminator discriminator, ReferenceVisitor visitor, List<String> inheritedIds) {
+        if (discriminator == null || discriminator.getMapping() == null || context.getParseOptions().isResolveFully()) {
+            return;
+        }
+        boolean root = visitor.reference.getUri().equals(context.getRootUri());
+        discriminator.getMapping().replaceAll((value, ref) -> {
+            // expands a plain component name
+            String fullRef = new Schema().$ref(ref).get$ref();
+            if (root && ReferenceUtils.isLocalRef(fullRef)) {
+                return ref;
+            }
+            try {
+                String name = toComponent(visitor.locateSchema(fullRef, inheritedIds));
+                return name == null ? ref : Components.COMPONENTS_SCHEMAS_REF + name;
+            } catch (Exception e) {
+                // not necessarily a ref
+                return ref;
+            }
+        });
+    }
+
+    /**
+     * Lets the root document's schema components that are a $ref to another document, such as
+     * `Pet: {$ref: "pet.yaml#/Pet"}`, hold the schema themselves instead of a $ref to a second component.
+     */
+    private void claimComponentNames(OpenAPI openAPI, ReferenceVisitor visitor) {
+        if (openAPI.getComponents() == null || openAPI.getComponents().getSchemas() == null) {
+            return;
+        }
+        for (Map.Entry<String, Schema> component : openAPI.getComponents().getSchemas().entrySet()) {
+            Schema schema = component.getValue();
+            if (schema == null || StringUtils.isBlank(schema.get$ref()) || ReferenceUtils.isLocalRef(schema.get$ref())
+                    || StringUtils.isNotBlank(schema.get$id())) {
+                continue;
+            }
+            try {
+                ReferenceVisitor.SchemaTarget target = visitor.locateSchema(schema.get$ref(), new ArrayList<>());
+                String name = component.getKey();
+                if (target.visitor.isRoot() || !name.equalsIgnoreCase(target.componentName())) {
+                    continue;
+                }
+                Schema external = target.deserialize();
+                if (externalSchemaNames.putIfAbsent(target.key(), name) == null && !context.getParseOptions().isResolveFully()) {
+                    addExternalSchema(name, target, external);
+                }
+            } catch (Exception e) {
+                // reported when the component is traversed
+            }
+        }
+    }
+
+    /**
+     * The name of the component for the schema that a $ref leads to, or null if it can't be one. A schema of another
+     * document becomes a component the first time.
+     */
+    String toComponent(ReferenceVisitor.SchemaTarget target) throws Exception {
+        if (target.visitor.isRoot()) {
+            Components components = context.getOpenApi().getComponents();
+            String prefix = Components.COMPONENTS_SCHEMAS_REF.substring(1);
+            if (!target.fragment.startsWith(prefix) || components == null || components.getSchemas() == null) {
+                return null;
+            }
+            String name = target.fragment.substring(prefix.length());
+            return components.getSchemas().containsKey(name) ? name : null;
+        }
+        String name = externalSchemaNames.get(target.key());
+        return name != null ? name : addComponent(target, target.deserialize());
+    }
+
+    private void addExternalSchema(String name, ReferenceVisitor.SchemaTarget target, Schema schema) {
+        if (context.getParseOptions().isResolveFully()) {
+            // already traversed, and stays inline as well
+            externalSchemas.put(name, deepcopy(schema, Schema.class));
+            return;
+        }
+        externalSchemas.put(name, schema);
+        pendingSchemas.add(() -> externalSchemas.put(name, inDocument(target.visitor,
+                () -> traverseSchema(schema, target.visitor, new ArrayList<>()))));
+    }
+
+    /**
+     * With resolveFully, schemas of other documents stay inline and are components as well.
+     */
+    void addInlinedComponent(ReferenceVisitor.SchemaTarget target, Schema schema) throws Exception {
+        if (!target.visitor.isRoot() && !externalSchemaNames.containsKey(target.key())) {
+            addComponent(target, schema);
+        }
+    }
+
+    private void addExternalSchemas(OpenAPI openAPI) {
+        while (!pendingSchemas.isEmpty()) {
+            pendingSchemas.remove().run();
+        }
+        if (externalSchemas.isEmpty()) {
+            return;
+        }
+        ensureComponents(openAPI);
+        externalSchemas.forEach((name, schema) -> {
+            Map<String, Schema> schemas = openAPI.getComponents().getSchemas();
+            if (schemas != null && schemas.containsKey(name)) {
+                // the $ref that claimed the name may have siblings
+                mergeSchemas(schemas.get(name), schema);
+            }
+            openAPI.schema(name, schema);
+        });
+    }
+
+    /**
+     * Adds the schema under its own name, with _1, _2 and so on while a different schema has the name, like the
+     * OpenAPI 3.0 resolver.
+     */
+    private String addComponent(ReferenceVisitor.SchemaTarget target, Schema schema) throws Exception {
+        String baseName = target.componentName();
+        // equal schemas with refs may still differ, as the refs are relative to their documents
+        boolean comparable = target.node.findValue("$ref") == null && target.node.findValue("mapping") == null;
+        for (int suffix = 0; ; suffix++) {
+            String name = suffix == 0 ? baseName : baseName + "_" + suffix;
+            Map.Entry<String, Schema> existing = findComponent(name);
+            if (existing == null) {
+                externalSchemaNames.put(target.key(), name);
+                addExternalSchema(name, target, schema);
+                return name;
+            }
+            if (comparable && schema.equals(existing.getValue())) {
+                externalSchemaNames.put(target.key(), existing.getKey());
+                return existing.getKey();
+            }
+        }
+    }
+
+    /** ignores case, as code generators turn the names into file names */
+    private Map.Entry<String, Schema> findComponent(String name) {
+        Components components = context.getOpenApi().getComponents();
+        Map<String, Schema> own = components == null || components.getSchemas() == null ? Collections.emptyMap() : components.getSchemas();
+        return Stream.concat(externalSchemas.entrySet().stream(), own.entrySet().stream())
+                .filter(component -> component.getKey().equalsIgnoreCase(name))
+                .findFirst()
+                .orElse(null);
     }
 
     public <T> T deepcopy(T entity, Class<T> clazz) {

@@ -1,0 +1,7 @@
+openapi: 3.1.0
+info:
+  title: test
+  version: 1.0.0
+paths:
+  /pets:
+    $ref: 'api/pets.yaml#/pets'

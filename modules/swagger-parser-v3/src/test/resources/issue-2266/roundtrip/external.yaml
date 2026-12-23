@@ -1,0 +1,18 @@
+Foo:
+  $ref: 'openapi.yaml#/components/schemas/Foo'
+Owner:
+  type: object
+  properties:
+    kind:
+      type: string
+    identified:
+      $ref: 'https://example.com/identified.json'
+  discriminator:
+    propertyName: kind
+    mapping:
+      foo: Foo
+Keeper:
+  type: object
+  properties:
+    other:
+      $ref: 'https://example.com/other.json'

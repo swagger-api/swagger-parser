@@ -1,0 +1,54 @@
+components:
+  parameters:
+    Filter:
+      name: filter
+      in: query
+      schema:
+        $ref: '#/components/schemas/Filter'
+  requestBodies:
+    PetBody:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Pet'
+  responses:
+    PetResponse:
+      description: ok
+      headers:
+        X-Trace:
+          schema:
+            $ref: '#/components/schemas/Trace'
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/Pet'
+  schemas:
+    Filter:
+      type: string
+    Trace:
+      type: string
+    Pet:
+      type: object
+      discriminator:
+        propertyName: kind
+        mapping:
+          cat: '#/components/schemas/Cat'
+          dog: '../../deep/dog.schema.json'
+      properties:
+        kind:
+          type: string
+        labels:
+          additionalProperties:
+            $ref: '#/components/schemas/Label'
+        owner:
+          oneOf:
+            - $ref: '../../api/../../containers/deep/owner.schema.json'
+            - type: 'null'
+    Cat:
+      allOf:
+        - $ref: '#/components/schemas/Pet'
+        - type: object
+    Label:
+      type: string

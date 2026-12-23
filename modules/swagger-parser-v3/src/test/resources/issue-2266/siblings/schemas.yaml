@@ -1,0 +1,5 @@
+Thing:
+  type: object
+  description: the thing itself
+Extra:
+  type: string
