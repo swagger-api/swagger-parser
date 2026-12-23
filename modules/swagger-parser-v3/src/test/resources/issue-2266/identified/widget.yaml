@@ -1,0 +1,14 @@
+$id: https://example.com/schemas/widget.json
+type: object
+properties:
+  part:
+    $ref: '#/$defs/Part'
+  frame:
+    $id: https://example.com/schemas/frame.json
+    type: object
+    properties:
+      part:
+        $ref: 'widget.json#/$defs/Part'
+$defs:
+  Part:
+    type: string

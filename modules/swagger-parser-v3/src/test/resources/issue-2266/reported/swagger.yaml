@@ -1,0 +1,15 @@
+openapi: 3.1.0
+info:
+  title: Backend
+  version: 1.0.0
+paths:
+  /probe/info:
+    get:
+      operationId: probe.info
+      responses:
+        '200':
+          description: system is up and running
+          content:
+            application/json:
+              schema:
+                $ref: 'schemas/health.yaml#/ProbeInfo'

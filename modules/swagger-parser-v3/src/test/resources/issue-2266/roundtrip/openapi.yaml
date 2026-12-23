@@ -1,0 +1,61 @@
+openapi: 3.1.0
+info:
+  title: refs that lead back to this document
+  version: 1.0.0
+paths:
+  /alias:
+    get:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: 'external.yaml#/Foo'
+  /self:
+    get:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: 'openapi.yaml#/components/schemas/Foo'
+  /owner:
+    get:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: 'external.yaml#/Owner'
+webhooks:
+  keeper:
+    post:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: 'external.yaml#/Keeper'
+components:
+  schemas:
+    Foo:
+      type: object
+      properties:
+        foo:
+          type: string
+    Identified:
+      $id: https://example.com/identified.json
+      type: object
+      properties:
+        identified:
+          type: string
+    Other:
+      $id: https://example.com/other.json
+      type: object
+      properties:
+        other:
+          type: string

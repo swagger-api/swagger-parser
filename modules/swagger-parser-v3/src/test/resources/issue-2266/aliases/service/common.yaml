@@ -1,0 +1,9 @@
+components:
+  schemas:
+    ErrorModel:
+      $ref: '../shared.yaml#/components/schemas/ErrorModel'
+    Page:
+      type: object
+      properties:
+        next:
+          $ref: '../openapi.yaml#/components/schemas/Cursor'

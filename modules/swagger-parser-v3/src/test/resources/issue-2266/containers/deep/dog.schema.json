@@ -1,0 +1,5 @@
+{
+  "title": "Dog",
+  "allOf": [ { "$ref": "../api/common/components.yaml#/components/schemas/Pet" } ],
+  "prefixItems": [ { "$ref": "owner.schema.json" } ]
+}

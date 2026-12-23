@@ -1,0 +1,9 @@
+pets:
+  parameters:
+    - $ref: 'common/components.yaml#/components/parameters/Filter'
+  post:
+    requestBody:
+      $ref: 'common/components.yaml#/components/requestBodies/PetBody'
+    responses:
+      '200':
+        $ref: 'common/components.yaml#/components/responses/PetResponse'

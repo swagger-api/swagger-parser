@@ -1,0 +1,49 @@
+openapi: 3.1.0
+info:
+  title: test
+  version: 1.0.0
+paths:
+  /local:
+    get:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorModel'
+  /service:
+    get:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: 'service/common.yaml#/components/schemas/ErrorModel'
+  /shared:
+    get:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: 'shared.yaml#/components/schemas/ErrorModel'
+  /back:
+    get:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: 'service/common.yaml#/components/schemas/Page'
+components:
+  schemas:
+    ErrorModel:
+      $ref: 'service/common.yaml#/components/schemas/ErrorModel'
+    Problem:
+      $ref: 'shared.yaml#/components/schemas/ErrorModel'
+    Cursor:
+      type: string

@@ -1,0 +1,9 @@
+openapi: 3.1.0
+info:
+  title: component that can't be read
+  version: 1.0.0
+paths: {}
+components:
+  schemas:
+    Any:
+      $ref: 'external.yaml#/Any'

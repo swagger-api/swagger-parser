@@ -1,0 +1,6 @@
+components:
+  responses:
+    Problem:
+      $ref: '#/components/responses/NotFound'
+    NotFound:
+      description: the external one

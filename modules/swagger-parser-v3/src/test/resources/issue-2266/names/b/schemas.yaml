@@ -1,0 +1,9 @@
+B:
+  type: object
+  properties:
+    items:
+      type: array
+      items:
+        $ref: './common.yaml#/components/schemas/Item'
+    size:
+      $ref: './common.yaml#/components/schemas/Size'
