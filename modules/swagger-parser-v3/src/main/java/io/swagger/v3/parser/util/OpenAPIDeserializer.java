@@ -1961,7 +1961,8 @@ public class OpenAPIDeserializer {
 
 		parameters.stream().map(this::getParameterDefinition).forEach(param -> {
 			String ref = param.get$ref();
-			if (!filter.add(param.getName() + "#" + param.getIn())) {
+			// a ref whose definition is not in components has no name/in, so compare the ref itself
+			if (!filter.add(ref != null ? ref : param.getName() + "#" + param.getIn())) {
 				if (ref != null) {
 					if (ref.startsWith(REFERENCE_SEPARATOR)) {// validate if it's inline param also
 						result.warning(location, " There are duplicate parameter values");

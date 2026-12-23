@@ -4,6 +4,7 @@ import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
 import io.swagger.v3.core.util.Yaml31;
+import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.parser.OpenAPIV3Parser;
 import io.swagger.v3.parser.core.models.ParseOptions;
 import io.swagger.v3.parser.core.models.SwaggerParseResult;
@@ -16,6 +17,8 @@ import java.io.File;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.List;
 import java.util.Random;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
@@ -427,5 +430,28 @@ public class OpenAPIV31ParserPathItemTest {
                 "    summary: path item summary\n" +
                 "    description: path item description\n" +
                 "    get: {}\n");
+    }
+
+    @Test
+    public void testPathItemExternalWithDistinctLocalParameterRefs() {
+        ParseOptions p = new ParseOptions();
+        p.setResolve(true);
+        SwaggerParseResult result = new OpenAPIV3Parser().readLocation("src/test/resources/3.1.0/dereference/pathItem/external-parameter-refs/root.yaml", null, p);
+        assertEquals(result.getMessages(), Collections.emptyList());
+        List<Parameter> parameters = result.getOpenAPI().getPaths().get("/items").getGet().getParameters();
+        assertEquals(parameters.size(), 2);
+        assertEquals(parameters.get(0).getName(), "limit");
+        assertEquals(parameters.get(0).getIn(), "query");
+        assertEquals(parameters.get(1).getName(), "offset");
+        assertEquals(parameters.get(1).getIn(), "query");
+    }
+
+    @Test
+    public void testPathItemExternalWithRepeatedLocalParameterRef() {
+        ParseOptions p = new ParseOptions();
+        p.setResolve(true);
+        SwaggerParseResult result = new OpenAPIV3Parser().readLocation("src/test/resources/3.1.0/dereference/pathItem/external-parameter-refs/root-repeated.yaml", null, p);
+        assertEquals(result.getMessages().size(), 1);
+        assertTrue(result.getMessages().get(0).contains("There are duplicate parameter values"));
     }
 }
