@@ -1166,6 +1166,28 @@ public class OpenAPI31Traverser implements Traverser {
         if (source.getUniqueItems() != null){
             target.setUniqueItems(source.getUniqueItems());
         }
+        if (source.getMinimum() != null){
+            target.setMinimum(source.getMinimum());
+        }
+        if (source.getMinLength() != null){
+            target.setMinLength(source.getMinLength());
+        }
+        if (source.getItems() != null && target.getItems() == null){
+            target.setItems(source.getItems());
+        }
+        if (source.getAllOf() != null && !source.getAllOf().isEmpty()
+                && (target.getAllOf() == null || target.getAllOf().isEmpty())){
+            target.setAllOf(source.getAllOf());
+        }
+        if (source.getXml() != null){
+            target.setXml(source.getXml());
+        }
+        if (source.get$dynamicRef() != null){
+            target.set$dynamicRef(source.get$dynamicRef());
+        }
+        if (source.get$dynamicAnchor() != null){
+            target.set$dynamicAnchor(source.get$dynamicAnchor());
+        }
     }
 
 }
