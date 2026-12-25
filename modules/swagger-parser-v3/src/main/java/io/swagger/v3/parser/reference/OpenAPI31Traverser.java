@@ -14,6 +14,7 @@ import io.swagger.v3.oas.models.examples.Example;
 import io.swagger.v3.oas.models.headers.Header;
 import io.swagger.v3.oas.models.links.Link;
 import io.swagger.v3.oas.models.media.Encoding;
+import io.swagger.v3.oas.models.media.JsonSchema;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.Parameter;
@@ -809,6 +810,9 @@ public class OpenAPI31Traverser implements Traverser {
             resolved = schema;
         } else {
             resolvedNotNull = true;
+            // resolved can be the instance cached in visitedMap for every $ref to the same schema: changing it would
+            // leak the siblings of this $ref into the other ones, or make a circular schema contain itself
+            resolved = deepcopy(resolved, Schema.class);
         }
 
         traverseSchemaMap(resolved.getProperties(), visitor, inheritedIds);
@@ -923,11 +927,14 @@ public class OpenAPI31Traverser implements Traverser {
             visiting.remove(schema);
             return handleRootLocalRefs(schema.get$ref(), resolved, context.getOpenApi().getComponents().getSchemas());
         }
-        if (resolvedNotNull && schema.getProperties() != null && !schema.getProperties().isEmpty()) {
-            traverseSchemaMap(schema.getProperties(), visitor, inheritedIds);
+        Schema source = schema;
+        if (resolvedNotNull) {
+            // schema is a key of visiting and visitedMap, changing it would break the detection of circular references
+            source = deepcopy(schema, Schema.class);
+            traverseRefSiblings(source, visitor, inheritedIds);
         }
         // merge ALL STUFF
-        mergeSchemas(schema, resolved);
+        mergeSchemas(source, resolved);
         visitedMap.put(schema, deepcopy(resolved, Schema.class));
         visiting.remove(schema);
         if (StringUtils.isNotBlank(schema.get$id())) {
@@ -935,6 +942,28 @@ public class OpenAPI31Traverser implements Traverser {
         }
         return resolved;
 
+    }
+
+    /**
+     * Resolves references inside properties, items and allOf declared next to a $ref, as these are attached to the
+     * resolved schema by {@link #mergeSchemas(Schema, Schema)} after the resolved schema has been traversed.
+     */
+    private void traverseRefSiblings(Schema schema, ReferenceVisitor visitor, List<String> inheritedIds) {
+        traverseSchemaMap(schema.getProperties(), visitor, inheritedIds);
+        if (schema.getItems() != null) {
+            Schema traversedSchema = traverseSchema(schema.getItems(), visitor, inheritedIds);
+            if (traversedSchema != null) {
+                schema.setItems(traversedSchema);
+            }
+        }
+        if (schema.getAllOf() != null) {
+            for (int i = 0; i < schema.getAllOf().size(); i++) {
+                Schema traversedSchema = traverseSchema((Schema)schema.getAllOf().get(i), visitor, inheritedIds);
+                if (traversedSchema != null) {
+                    schema.getAllOf().set(i, traversedSchema);
+                }
+            }
+        }
     }
 
     public <T> T deepcopy(T entity, Class<T> clazz) {
@@ -1165,6 +1194,46 @@ public class OpenAPI31Traverser implements Traverser {
         }
         if (source.getUniqueItems() != null){
             target.setUniqueItems(source.getUniqueItems());
+        }
+        // keywords next to $ref apply together with the referenced schema: keep the stricter bound,
+        // and both items and allOf when they are declared on both sides
+        if (source.getMinimum() != null){
+            target.setMinimum(target.getMinimum() == null ? source.getMinimum() : source.getMinimum().max(target.getMinimum()));
+        }
+        if (source.getMinLength() != null){
+            target.setMinLength(target.getMinLength() == null ? source.getMinLength() : Integer.valueOf(Math.max(source.getMinLength(), target.getMinLength())));
+        }
+        if (source.getItems() != null && !source.getItems().equals(target.getItems())){
+            if (target.getItems() == null) {
+                target.setItems(source.getItems());
+            } else {
+                List<Schema> bothItems = new ArrayList<>();
+                bothItems.add(target.getItems());
+                bothItems.add(source.getItems());
+                target.setItems(new JsonSchema().allOf(bothItems));
+            }
+        }
+        // source and target are the same instance when there is no $ref
+        if (source != target && source.getAllOf() != null && !source.getAllOf().isEmpty()){
+            List<Schema> allOf = new ArrayList<>();
+            if (target.getAllOf() != null) {
+                allOf.addAll(target.getAllOf());
+            }
+            for (Object entry : source.getAllOf()) {
+                if (!allOf.contains(entry)) {
+                    allOf.add((Schema) entry);
+                }
+            }
+            target.setAllOf(allOf);
+        }
+        if (source.getXml() != null){
+            target.setXml(source.getXml());
+        }
+        if (source.get$dynamicRef() != null){
+            target.set$dynamicRef(source.get$dynamicRef());
+        }
+        if (source.get$dynamicAnchor() != null){
+            target.set$dynamicAnchor(source.get$dynamicAnchor());
         }
     }
 
