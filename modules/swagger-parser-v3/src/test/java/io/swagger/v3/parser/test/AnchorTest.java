@@ -10,10 +10,13 @@ import io.swagger.v3.parser.util.DeserializationUtils;
 import org.testng.annotations.Test;
 
 import java.util.Arrays;
+import java.util.List;
 
 import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertNotNull;
 import static org.testng.Assert.assertNull;
+import static org.testng.Assert.assertTrue;
 
 public class AnchorTest {
 
@@ -140,5 +143,80 @@ public class AnchorTest {
         DeserializationUtils.getOptions().setMaxYamlAliasesForCollections(Integer.MAX_VALUE);
         DeserializationUtils.getOptions().setYamlAllowRecursiveKeys(true);
 
+    }
+
+    private static final String ALIAS_EXPANSION_MESSAGE = "snake-yaml result exceeds max alias expansion";
+
+    private static String document(String extension) {
+        return "openapi: 3.0.1\n" +
+                "info:\n" +
+                "  title: aliases\n" +
+                "  version: 1.0.0\n" +
+                "paths: {}\n" +
+                extension;
+    }
+
+    /** Each level refers twice to the one before, so the size doubles with each level. */
+    private static String doublingLevels(int levels) {
+        StringBuilder yaml = new StringBuilder("x-a0: &a0 [lol, lol]\n");
+        for (int i = 1; i <= levels; i++) {
+            yaml.append(String.format("x-a%d: &a%d [*a%d, *a%d]\n", i, i, i - 1, i - 1));
+        }
+        return document(yaml.toString());
+    }
+
+    private static boolean reportsAliasExpansion(SwaggerParseResult result) {
+        return result.getMessages() != null
+                && result.getMessages().stream().anyMatch(m -> m != null && m.startsWith(ALIAS_EXPANSION_MESSAGE));
+    }
+
+    // no collection is visited more than `maxYamlReferences` times at 22 levels, and at 60 they can't all be visited
+    @Test(timeOut = 60000)
+    public void testAliasesExpandingExponentially() {
+        for (int levels : new int[]{22, 60}) {
+            assertTrue(reportsAliasExpansion(new OpenAPIV3Parser().readContents(doublingLevels(levels), null, null)), levels + " levels");
+        }
+    }
+
+    @Test(timeOut = 60000)
+    public void testAliasesOfALongString() {
+        char[] text = new char[100000];
+        Arrays.fill(text, 'a');
+        StringBuilder yaml = new StringBuilder("x-text: &text ").append(text).append("\nx-copies:\n");
+        for (int i = 0; i < 10000; i++) {
+            yaml.append("- *text\n");
+        }
+        assertTrue(reportsAliasExpansion(new OpenAPIV3Parser().readContents(document(yaml.toString()), null, null)));
+    }
+
+    @Test
+    public void testAliasesWithinTheExpansionLimit() {
+        SwaggerParseResult result = new OpenAPIV3Parser().readContents(doublingLevels(5), null, null);
+        assertFalse(reportsAliasExpansion(result));
+        List<?> value = (List<?>) result.getOpenAPI().getExtensions().get("x-a5");
+        for (int i = 0; i < 5; i++) {
+            assertEquals(value.size(), 2);
+            value = (List<?>) value.get(1);
+        }
+        assertEquals(value, Arrays.asList("lol", "lol"));
+    }
+
+    @Test
+    public void testMaxYamlAliasExpansionOption() {
+        Long defaultValue = DeserializationUtils.getOptions().getMaxYamlAliasExpansion();
+        DeserializationUtils.getOptions().setMaxYamlAliasExpansion(100L);
+        try {
+            assertTrue(reportsAliasExpansion(new OpenAPIV3Parser().readContents(doublingLevels(8), null, null)));
+            // only what aliases add counts, not the size of the document
+            StringBuilder yaml = new StringBuilder("x-items:\n");
+            for (int i = 0; i < 1000; i++) {
+                yaml.append("- {a: 1, b: [], c: }\n");
+            }
+            SwaggerParseResult result = new OpenAPIV3Parser().readContents(document(yaml.toString()), null, null);
+            assertFalse(reportsAliasExpansion(result));
+            assertEquals(((List<?>) result.getOpenAPI().getExtensions().get("x-items")).size(), 1000);
+        } finally {
+            DeserializationUtils.getOptions().setMaxYamlAliasExpansion(defaultValue);
+        }
     }
 }

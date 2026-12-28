@@ -30,6 +30,9 @@ import org.yaml.snakeyaml.resolver.Resolver;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +46,7 @@ public class DeserializationUtils {
         private boolean yamlCycleCheck = System.getProperty("yamlCycleCheck") == null || Boolean.parseBoolean(System.getProperty("yamlCycleCheck"));
         private Integer maxYamlCodePoints = System.getProperty("maxYamlCodePoints") == null ? 3 * 1024 * 1024 : Integer.parseInt(System.getProperty("maxYamlCodePoints"));
         private Integer maxYamlAliasesForCollections = System.getProperty("maxYamlAliasesForCollections") == null ? Integer.MAX_VALUE : Integer.parseInt(System.getProperty("maxYamlAliasesForCollections"));
+        private Long maxYamlAliasExpansion = System.getProperty("maxYamlAliasExpansion") == null ? 3 * 1024 * 1024L : Long.parseLong(System.getProperty("maxYamlAliasExpansion"));
         private boolean yamlAllowRecursiveKeys = System.getProperty("yamlAllowRecursiveKeys") == null || Boolean.parseBoolean(System.getProperty("yamlAllowRecursiveKeys"));
 
 
@@ -92,6 +96,18 @@ public class DeserializationUtils {
 
         public void setMaxYamlAliasesForCollections(Integer maxYamlAliasesForCollections) {
             this.maxYamlAliasesForCollections = maxYamlAliasesForCollections;
+        }
+
+        /**
+         * @return how much larger, roughly in characters, aliases may make a document once each one is replaced by the
+         * content it refers to
+         */
+        public Long getMaxYamlAliasExpansion() {
+            return maxYamlAliasExpansion;
+        }
+
+        public void setMaxYamlAliasExpansion(Long maxYamlAliasExpansion) {
+            this.maxYamlAliasExpansion = maxYamlAliasExpansion;
         }
 
         public boolean isYamlAllowRecursiveKeys() {
@@ -256,7 +272,9 @@ public class DeserializationUtils {
             }
             Object o = yaml.load(contents);
             if (options.isValidateYamlInput()) {
-                boolean res = exceedsLimits(o, null, 0, new IdentityHashMap<>(), deserializationUtilsResult);
+                // first, as exceedsLimits visits the content of an alias each time it's used
+                boolean res = exceedsAliasExpansion(o, contents, deserializationUtilsResult)
+                        || exceedsLimits(o, null, 0, new IdentityHashMap<>(), deserializationUtilsResult);
                 if (res) {
                     LOGGER.warn("Error converting snake-parsed yaml to JsonNode");
                     return getYaml30Mapper().readTree(contents);
@@ -307,6 +325,60 @@ public class DeserializationUtils {
             LOGGER.error("error building snakeYaml", e);
         }
         return new org.yaml.snakeyaml.Yaml(constructor);
+    }
+
+    /**
+     * Aliases share the object they refer to, so a small document can stand for a huge one. It's only written out in
+     * full when converted to JSON, so check the size that would have beforehand.
+     */
+    private static boolean exceedsAliasExpansion(Object o, String contents, SwaggerParseResult errorOutput) {
+        // without aliases the expanded size is at most the length of the document
+        long limit = contents.length() + options.getMaxYamlAliasExpansion();
+        if (expandedSize(o, 0, limit, new IdentityHashMap<>()) <= limit) {
+            return false;
+        }
+        String msg = String.format("snake-yaml result exceeds max alias expansion %d; threshold can be increased if needed by setting system property `maxYamlAliasExpansion` to a higher value.", options.getMaxYamlAliasExpansion());
+        LOGGER.warn(msg);
+        if (errorOutput != null) {
+            errorOutput.message(msg);
+        }
+        return true;
+    }
+
+    /**
+     * Visits each collection once, however many times it's referred to.
+     *
+     * @return the size with every alias expanded, roughly in characters, or a value above the limit as soon as it's exceeded
+     */
+    private static long expandedSize(Object o, int depth, long limit, Map<Object, Long> sizes) {
+        if (o instanceof String) {
+            return Math.max(1, ((String) o).length());
+        }
+        // content that is too deep is left to exceedsLimits
+        if (!(o instanceof List) && !(o instanceof Map) || depth > options.getMaxYamlDepth()) {
+            return 1;
+        }
+        Long known = sizes.get(o);
+        if (known != null) {
+            return known;
+        }
+        // a reference to a collection from within itself is left to exceedsLimits
+        sizes.put(o, 0L);
+        // what an empty one takes in the document, counting a separator for a map
+        long size = o instanceof Map ? 3 : 2;
+        List<Collection<?>> children = o instanceof Map
+                ? Arrays.asList(((Map<?, ?>) o).keySet(), ((Map<?, ?>) o).values())
+                : Collections.singletonList((List<?>) o);
+        for (Collection<?> collection : children) {
+            for (Object child : collection) {
+                size += expandedSize(child, depth + 1, limit, sizes);
+                if (size > limit) {
+                    return size;
+                }
+            }
+        }
+        sizes.put(o, size);
+        return size;
     }
 
     private static boolean exceedsLimits(Object o, Object parent, Integer depth, Map<Object, Long> visited, SwaggerParseResult errorOutput) {
