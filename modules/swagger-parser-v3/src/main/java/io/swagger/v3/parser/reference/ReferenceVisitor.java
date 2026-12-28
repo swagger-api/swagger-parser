@@ -35,6 +35,7 @@ import java.util.function.BiFunction;
 public class ReferenceVisitor extends AbstractVisitor {
 
     private static final org.slf4j.Logger LOGGER = LoggerFactory.getLogger(ReferenceVisitor.class);
+    private static final int DEFAULT_MAX_REF_DEPTH = 500;
     protected HashSet<Object> visited;
     protected HashMap<Object, Object> visitedMap;
     protected OpenAPI31Traverser openAPITraverser;
@@ -214,7 +215,25 @@ public class ReferenceVisitor extends AbstractVisitor {
         return RemoteUrl.urlToString(uri, auths);
     }
 
+    /**
+     * Resolving a reference recurses, so a long enough chain of references exhausts the stack.
+     */
+    private boolean exceedsMaxDepth(String ref) {
+        int maxRefDepth = Integer.getInteger("maxRefDepth", DEFAULT_MAX_REF_DEPTH);
+        if (openAPITraverser.depth <= maxRefDepth) {
+            return false;
+        }
+        String msg = String.format("%s is not resolved because it exceeds max reference depth %d; threshold can be increased if needed by setting system property `maxRefDepth` to a higher value.", ref, maxRefDepth);
+        LOGGER.warn(msg);
+        this.reference.getMessages().add(msg);
+        return true;
+    }
+
     public<T> T resolveRef(T visiting, String ref, Class<T> clazz, BiFunction<T, ReferenceVisitor, T> traverseFunction){
+        if (exceedsMaxDepth(ref)) {
+            return null;
+        }
+        openAPITraverser.depth++;
         try {
             Reference referenceObject = toReference(ref);
             String fragment = ReferenceUtils.getFragment(ref);
@@ -227,10 +246,15 @@ public class ReferenceVisitor extends AbstractVisitor {
             LOGGER.error("Error resolving " + ref, e);
             this.reference.getMessages().add(e.getMessage());
             return null;
+        } finally {
+            openAPITraverser.depth--;
         }
     }
 
     public Schema resolveSchemaRef(Schema visiting, String ref, List<String> inheritedIds){
+        if (exceedsMaxDepth(ref)) {
+            return null;
+        }
         try {
             String baseURI = this.reference.getUri();
             for (String id: inheritedIds) {
