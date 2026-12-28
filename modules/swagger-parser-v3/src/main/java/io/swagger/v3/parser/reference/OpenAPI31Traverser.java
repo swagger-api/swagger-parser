@@ -57,6 +57,9 @@ public class OpenAPI31Traverser implements Traverser {
 
     public Set<Object> visiting = new HashSet<>();
     protected HashMap<Object, Object> visitedMap = new HashMap<>();
+    // how many schemas and references the current one is nested in; the size of `visiting` doesn't tell,
+    // because a schema that changes while it is in there can't be removed anymore
+    int depth = 0;
 
     public OpenAPI traverse(OpenAPI openAPI, Visitor visitor) throws Exception {
         if (!(visitor instanceof ReferenceVisitor)) {
@@ -773,6 +776,15 @@ public class OpenAPI31Traverser implements Traverser {
     }
 
     public Schema traverseSchema(Schema schema, ReferenceVisitor visitor, List<String> inheritedIds) {
+        depth++;
+        try {
+            return traverseNestedSchema(schema, visitor, inheritedIds);
+        } finally {
+            depth--;
+        }
+    }
+
+    private Schema traverseNestedSchema(Schema schema, ReferenceVisitor visitor, List<String> inheritedIds) {
         if (schema == null) {
             return null;
         }
