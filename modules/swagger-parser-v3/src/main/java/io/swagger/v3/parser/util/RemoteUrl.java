@@ -87,6 +87,8 @@ public class RemoteUrl {
         return connection -> {
             connection.setConnectTimeout(CONNECTION_TIMEOUT);
             connection.setReadTimeout(READ_TIMEOUT);
+            HttpURLConnection httpConn = (HttpURLConnection) connection;
+            httpConn.setInstanceFollowRedirects(false);
         };
     }
 
@@ -131,6 +133,8 @@ public class RemoteUrl {
                     if (url == null) {
                         throw new IOException("Redirect response missing 'Location' header");
                     }
+                    // Location may be relative to the URL that was requested
+                    url = new URL(inUrl, url).toString();
                 } else {
                     return readResponse(conn);
                 }

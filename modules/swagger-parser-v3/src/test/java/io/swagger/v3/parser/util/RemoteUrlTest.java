@@ -8,6 +8,7 @@ import io.swagger.v3.parser.core.models.AuthorizationValue;
 import io.swagger.v3.parser.urlresolver.exceptions.HostDeniedException;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 import javax.net.ssl.HttpsURLConnection;
@@ -211,5 +212,22 @@ public class RemoteUrlTest {
         String startUrl = String.format("https://%s:%d/redirect", LOCALHOST, WIRE_MOCK_PORT);
 
         RemoteUrl.urlToString(startUrl, null, new PermittedUrlsCheckerAllowLocal());
+    }
+
+    @DataProvider
+    public Object[][] relativeLocations() {
+        return new Object[][]{{"/v2/openapi.yaml"}, {"../v2/openapi.yaml"}, {"//localhost:9999/v2/openapi.yaml"}};
+    }
+
+    @Test(dataProvider = "relativeLocations")
+    public void testRelativeRedirectIsResolvedAgainstRequestUrl(String location) throws Exception {
+        stubFor(get(urlEqualTo("/latest/openapi.yaml"))
+                .willReturn(aResponse().withStatus(302).withHeader("Location", location)));
+        stubFor(get(urlEqualTo("/v2/openapi.yaml"))
+                .willReturn(aResponse().withStatus(200).withBody("openapi: 3.0.1")));
+
+        String startUrl = String.format("https://%s:%d/latest/openapi.yaml", LOCALHOST, WIRE_MOCK_PORT);
+
+        assertEquals(RemoteUrl.urlToString(startUrl, null, new PermittedUrlsCheckerAllowLocal()), "openapi: 3.0.1");
     }
 }
