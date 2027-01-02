@@ -73,29 +73,61 @@ public class SwaggerConverter implements SwaggerParserExtension {
 
     @Override
     public SwaggerParseResult readLocation(String url, List<AuthorizationValue> auths, ParseOptions options) {
-        boolean resolve = false;
-        if (options != null) {
-            resolve = options.isResolve();
-        }
+        boolean resolve = options != null && options.isResolve();
+        List<io.swagger.models.auth.AuthorizationValue> convertedAuths = convert(auths);
 
-        SwaggerDeserializationResult result = new SwaggerParser().readWithInfo(url, convert(auths), resolve);
+        SwaggerDeserializationResult result = new SwaggerParser().readWithInfo(url, convertedAuths, false);
+        if (resolve && result != null && result.getSwagger() != null) {
+            String location = url.replaceAll("\\\\", "/");
+            resolveSwagger(result, convertedAuths, location, options);
+        }
 
         return readResult(result, auths, options);
     }
 
     @Override
     public SwaggerParseResult readContents(String swaggerAsString, List<AuthorizationValue> auth, ParseOptions options) {
-        SwaggerDeserializationResult result = new SwaggerParser().readWithInfo(swaggerAsString, options == null ?
-                true : options.isResolve());
+        boolean resolve = options == null || options.isResolve();
+        SwaggerDeserializationResult result = new SwaggerParser().readWithInfo(swaggerAsString, false);
 
-        if (options != null) {
-            if (options.isResolve()) {
-                Swagger resolved = new SwaggerResolver(result.getSwagger(), convert(auth)).resolve();
-                result.setSwagger(resolved);
-            }
+        if (resolve && result.getSwagger() != null) {
+            resolveSwagger(result, convert(auth), null, options);
         }
         return readResult(result, auth, options);
+    }
 
+    private void resolveSwagger(SwaggerDeserializationResult result,
+                                List<io.swagger.models.auth.AuthorizationValue> auths,
+                                String location,
+                                ParseOptions options) {
+        try {
+            Swagger resolved = new SwaggerResolver(
+                    result.getSwagger(),
+                    auths,
+                    location,
+                    null,
+                    convertParseOptions(options)
+            ).resolve();
+            result.setSwagger(resolved);
+        } catch (RuntimeException e) {
+            if (options != null && options.isSafelyResolveURL()) {
+                result.message(e.getMessage());
+            } else {
+                throw e;
+            }
+        }
+    }
+
+    private io.swagger.parser.util.ParseOptions convertParseOptions(ParseOptions options) {
+        io.swagger.parser.util.ParseOptions v2Options = new io.swagger.parser.util.ParseOptions();
+        if (options != null) {
+            v2Options.setResolve(options.isResolve());
+            v2Options.setFlatten(options.isFlatten());
+            v2Options.setSafelyResolveURL(options.isSafelyResolveURL());
+            v2Options.setRemoteRefAllowList(options.getRemoteRefAllowList());
+            v2Options.setRemoteRefBlockList(options.getRemoteRefBlockList());
+        }
+        return v2Options;
     }
 
     private SwaggerParseResult readResult(SwaggerDeserializationResult result, List<AuthorizationValue> auth, ParseOptions options) {
